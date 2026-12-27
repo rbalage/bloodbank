@@ -1,0 +1,1566 @@
+/// Orbital Decay. A stranded hauler is opened by orbital debris, breaks apart and burns through reentry.
+/// 1280x720 @ 24 fps, 30 s. Try --set debris_density=1.4 --set grain_amount=0.03 --set reentry_heat=1.2 --set breakup_seed=42.
+namespace bloodshot.orbital_decay
+
+// ── Timing ──────────────────────────────────────────────────────────────────────────────────────
+priv const DURATION_NS: u64 = 30_000_000_000u64
+priv const CUT1_NS: u64 = 7_000_000_000u64
+priv const CUT2_NS: u64 = 10_500_000_000u64
+priv const CUT3_NS: u64 = 15_000_000_000u64
+priv const CUT4_NS: u64 = 22_500_000_000u64
+priv const IMPACT_S: f32 = 8.80
+priv const BLAST_S: f32 = 17.40
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+priv fn p(r: f32, h: f32) -> bloodshot.Profile3D { bloodshot.profile3d(r, h) }
+
+priv fn clamp01(x: f32) -> f32 { ui.clamp01(x) }
+priv fn ramp_s(t: f32, start: f32, dur: f32) -> f32 {
+    if dur <= 0.0 { return if t >= start { 1.0 } else { 0.0 } }
+    clamp01((t - start) / dur)
+}
+priv fn smoother(x: f32) -> f32 {
+    let u = clamp01(x)
+    u * u * u * (u * (u * 6.0 - 15.0) + 10.0)
+}
+priv fn bezier(u: f32) -> f32 {
+    bloodshot.ease_at(bloodshot.Ease.Bezier { x1: 0.38, y1: 0.0, x2: 0.21, y2: 1.0 }, clamp01(u))
+}
+priv fn mix3(a: bloodshot.V3, b: bloodshot.V3, u: f32) -> bloodshot.V3 { a.lerp(b, clamp01(u)) }
+
+@overflow(wrap)
+priv fn hash01(k: u64) -> f32 {
+    let x = (k ^ (k >> 30)) * 0xbf58476d1ce4e5b9u64
+    let y = (x ^ (x >> 27)) * 0x94d049bb133111ebu64
+    let z = y ^ (y >> 31)
+    ((z >> 40).to_u32()).to_f32() * (1.0 / 16777216.0)
+}
+priv fn hs(k: u64) -> f32 { hash01(k) * 2.0 - 1.0 }
+priv fn hrange(k: u64, lo: f32, hi: f32) -> f32 { lo + (hi - lo) * hash01(k) }
+priv fn radial_dir(k: u64) -> bloodshot.V3 {
+    let a = hash01(k * 7u64 + 1u64) * std.f32.TAU
+    let y = hs(k * 7u64 + 2u64) * 0.72
+    let r = std.f32.sqrt(std.f32.max(0.0, 1.0 - y * y))
+    v(std.f32.cos(a) * r, y, std.f32.sin(a) * r)
+}
+
+// ── Typed film controls ─────────────────────────────────────────────────────────────────────────
+priv const DEF_DENSITY: f64 = 1.0
+priv const DEF_GRAIN: f64 = 0.024
+priv const DEF_HEAT: f64 = 1.0
+priv const DEF_SEED: i64 = 17
+
+@derive(Copy)
+priv struct Settings {
+    debris_density: f32
+    grain_amount: f32
+    reentry_heat: f32
+    breakup_seed: u64
+}
+
+priv fn controls(mut params: bloodshot.FilmParams) -> Settings fails { bloodshot.Error } {
+    let density = params.float(bloodshot.FloatParam {
+        name: "debris_density", domain: .Sim, initial: DEF_DENSITY, min: 0.0, max: 2.5
+        help: "Multiplier on the visible orbital debris field and spark counts"
+    })?
+    let grain = params.float(bloodshot.FloatParam {
+        name: "grain_amount", domain: .Look, initial: DEF_GRAIN, min: 0.0, max: 0.06
+        help: "Film grain strength in CinemaGrade"
+    })?
+    let heat = params.float(bloodshot.FloatParam {
+        name: "reentry_heat", domain: .Look, initial: DEF_HEAT, min: 0.3, max: 2.0
+        help: "Reentry plasma and burning-hull emission multiplier"
+    })?
+    let seed = params.integer(bloodshot.IntParam {
+        name: "breakup_seed", domain: .Sim, initial: DEF_SEED, min: 1, max: 999999
+        help: "Seed for fracture shard and debris variation"
+    })?
+    Settings {
+        debris_density: density.to_f32()
+        grain_amount: grain.to_f32()
+        reentry_heat: heat.to_f32()
+        breakup_seed: seed.to_u64()
+    }
+}
+
+// ── Materials ───────────────────────────────────────────────────────────────────────────────────
+priv fn hull_material() -> bloodshot.Material3D {
+    bloodshot.Material3D {
+        albedo: bloodshot.V3.srgb(108u8, 117u8, 128u8), metallic: 0.86, roughness: 0.37
+        clearcoat: 0.08, coat_roughness: 0.35
+        weather: bloodshot.Weathering {
+            ao_strength: 0.38, ao_radius: 0.10, ao_color: v(0.045, 0.040, 0.035)
+            mottle: 0.20, roughness_breakup: 0.16, micro_bump: 0.12, scale: 1.7
+            streak_amount: 0.30, streak_scale: 2.6
+            grime_amount: 0.15, grime_height: 0.8, grime_base_y: -1.4
+        }
+    }
+}
+priv fn tile_material() -> bloodshot.Material3D {
+    bloodshot.Material3D {
+        albedo: bloodshot.V3.srgb(32u8, 34u8, 39u8), metallic: 0.12, roughness: 0.84
+        weather: bloodshot.Weathering {
+            mottle: 0.24, roughness_breakup: 0.11, micro_bump: 0.10, scale: 2.2
+            ao_strength: 0.28, ao_radius: 0.07
+        }
+    }
+}
+priv fn frame_material() -> bloodshot.Material3D {
+    bloodshot.Material3D {
+        albedo: bloodshot.V3.srgb(66u8, 71u8, 79u8), metallic: 0.78, roughness: 0.52
+        weather: bloodshot.Weathering {
+            ao_strength: 0.50, ao_radius: 0.08, mottle: 0.18, roughness_breakup: 0.2, scale: 2.4
+            grime_amount: 0.25, grime_height: 0.9, grime_base_y: -1.2
+        }
+    }
+}
+priv fn solar_material() -> bloodshot.Material3D {
+    bloodshot.Material3D {
+        albedo: bloodshot.V3.srgb(18u8, 28u8, 58u8), metallic: 0.38, roughness: 0.22
+        clearcoat: 0.35, coat_roughness: 0.10
+        weather: bloodshot.Weathering { mottle: 0.12, micro_bump: 0.05, scale: 1.2 }
+    }
+}
+priv fn engine_material() -> bloodshot.Material3D {
+    bloodshot.Material3D {
+        albedo: bloodshot.V3.srgb(40u8, 39u8, 38u8), metallic: 0.82, roughness: 0.46
+        weather: bloodshot.Weathering { mottle: 0.28, roughness_breakup: 0.18, scale: 2.8, ao_strength: 0.4, ao_radius: 0.05 }
+    }
+}
+priv fn interior_material() -> bloodshot.Material3D {
+    bloodshot.Material3D {
+        albedo: bloodshot.V3.srgb(80u8, 82u8, 84u8), metallic: 0.42, roughness: 0.64
+        weather: bloodshot.Weathering {
+            ao_strength: 0.55, ao_radius: 0.10, mottle: 0.20, roughness_breakup: 0.15, scale: 2.0
+            grime_amount: 0.2, grime_height: 0.6, grime_base_y: -1.8
+        }
+    }
+}
+priv fn floor_material() -> bloodshot.Material3D {
+    bloodshot.Material3D {
+        albedo: bloodshot.V3.srgb(52u8, 55u8, 58u8), metallic: 0.55, roughness: 0.58
+        weather: bloodshot.Weathering { mottle: 0.26, roughness_breakup: 0.2, scale: 3.2, ao_strength: 0.4, ao_radius: 0.08 }
+    }
+}
+priv fn floor_material_dark() -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo: bloodshot.V3.srgb(24u8, 26u8, 29u8), metallic: 0.55, roughness: 0.58 }
+}
+priv fn emitter_material(rgb: bloodshot.V3) -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo: v(0.0, 0.0, 0.0), base_ior: 1.0, emission: rgb }
+}
+priv fn hot_hull_material(heat: f32, r: World) -> bloodshot.Material3D {
+    let h = std.f32.max(0.0, heat)
+    bloodshot.Material3D {
+        albedo: bloodshot.V3.srgb(34u8, 32u8, 30u8), metallic: 0.72, roughness: 0.44
+        clearcoat: 0.12, coat_roughness: 0.28
+        emission: v(0.125 * h, 0.028 * h, 0.005 * h), emissive_map: r.white
+        weather: bloodshot.Weathering { mottle: 0.24, roughness_breakup: 0.18, micro_bump: 0.10, scale: 2.0 }
+    }
+}
+priv fn earth_lit_material(r: World) -> bloodshot.Material3D {
+    bloodshot.Material3D {
+        albedo: v(1.0, 1.0, 1.0), roughness: 0.70, metallic: 0.0, base_ior: 1.40
+        albedo_map: r.earth_map
+    }
+}
+priv fn earth_glow_material(r: World) -> bloodshot.Material3D {
+    bloodshot.Material3D {
+        albedo: v(0.0, 0.0, 0.0), base_ior: 1.0, emission: v(1.22, 1.28, 1.40)
+        emissive_map: r.earth_map
+    }
+}
+
+// ── Geometry builders ───────────────────────────────────────────────────────────────────────────
+priv fn xform_x() -> bloodshot.Transform3D {
+    bloodshot.Transform3D {}.rotated_about(v(0.0, 0.0, 1.0), -std.f32.PI * 0.5)
+}
+priv fn module_mesh(radius: f32, length: f32, segments: u64) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let xf = xform_x()
+    m.push_mesh(bloodshot.Mesh3D.cylinder(radius, length, segments, true), xf)
+    let off = length * 0.5 - 0.12
+    let collar = bloodshot.Mesh3D.cylinder(radius + 0.055, 0.16, segments, true)
+    let c1 = bloodshot.Transform3D.at(v(-off, 0.0, 0.0)).compose(xf)
+    let c2 = bloodshot.Transform3D.at(v(off, 0.0, 0.0)).compose(xf)
+    m.push_mesh(collar.clone(), c1)
+    m.push_mesh(collar, c2)
+    // Raised service modules and armor plates break up the cylinder.
+    let top_n = if length > 3.5 { 5u64 } else { 3u64 }
+    for k in 0..top_n {
+        let t = if top_n > 1u64 { k.to_f32() / (top_n - 1u64).to_f32() } else { 0.5 }
+        let xx = -off + 0.35 + t * (2.0 * off - 0.7)
+        let ww = 0.22 + 0.11 * hash01(k + 91u64)
+        let hh = 0.09 + 0.08 * hash01(k + 92u64)
+        m.push_box(v(xx - ww, radius - 0.06, -0.16), v(xx + ww, radius + hh, 0.16), 1.0)
+    }
+    for k in 0..4u64 {
+        let xx = -off + 0.5 + k.to_f32() * (2.0 * off - 1.0) / 3.0
+        let ww = 0.20 + 0.10 * hash01(k + 71u64)
+        if xx < -1.50 || xx > 1.50 {
+            m.push_box(v(xx - ww, -0.18, radius - 0.06), v(xx + ww, 0.16, radius + 0.10), 1.0)
+        }
+        m.push_box(v(xx - ww, -0.15, -radius - 0.10), v(xx + ww, 0.17, -radius + 0.06), 1.0)
+    }
+    for k in 0..2u64 {
+        let xx = if k == 0 { -length * 0.22 } else { length * 0.22 }
+        m.push_mesh(bloodshot.Mesh3D.cylinder(radius + 0.032, 0.10, segments, true),
+            bloodshot.Transform3D.at(v(xx, 0.0, 0.0)).compose(xf))
+    }
+    // Longitudinal dorsal rail and a pair of side conduits.
+    m.push_box(v(-off + 0.2, radius + 0.02, -0.045), v(off - 0.2, radius + 0.11, 0.045), 1.0)
+    for side in [-1.0f32, 1.0f32] {
+        m.push_tube(v(-off + 0.15, -radius * 0.18, side * (radius + 0.06)),
+            v(off - 0.15, -radius * 0.18, side * (radius + 0.06)), bloodshot.TubeOptions {
+                r0: 0.045, r1: 0.045, segments: 8u64, cap: true
+            })
+    }
+    // Longitudinal pipes and service raceways.
+    for k in 1..6u64 {
+        let a = (k.to_f32() * 60.0 + 15.0) * std.f32.PI / 180.0
+        let yy = std.f32.sin(a) * (radius + 0.025)
+        let zz = std.f32.cos(a) * (radius + 0.025)
+        m.push_tube(v(-off + 0.15, yy, zz), v(off - 0.15, yy, zz), bloodshot.TubeOptions {
+            r0: 0.032, r1: 0.032, segments: 8u64, cap: true
+        })
+    }
+    m
+}
+priv fn nose_mesh() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let prof: [bloodshot.Profile3D] = [
+        p(0.0, -1.55), p(0.42, -1.46), p(0.78, -1.10), p(1.02, -0.48)
+        p(1.15, 0.25), p(1.21, 1.20), p(0.0, 1.20)
+    ]
+    m.push_mesh(bloodshot.Mesh3D.lathe(prof, 48u64), xform_x())
+    let xf = xform_x()
+    let ring1 = bloodshot.Transform3D.at(v(-0.2, 0.0, 0.0)).compose(xf)
+    m.push_mesh(bloodshot.Mesh3D.cylinder(1.22, 0.12, 48u64, true), ring1)
+    m.push_tube(v(-0.9, 0.0, 1.02), v(0.9, 0.0, 1.02), bloodshot.TubeOptions { r0: 0.035, r1: 0.035, segments: 8u64, cap: true })
+    // Docking collar and a forward sensor boom.
+    m.push_mesh(bloodshot.Mesh3D.ring(0.34, 0.56, 0.22, 0.035, 40u64),
+        bloodshot.Transform3D.at(v(-1.38, 0.0, 0.0)).compose(xf))
+    m.push_tube(v(-1.30, 0.0, 0.0), v(-2.12, 0.0, 0.0), bloodshot.TubeOptions { r0: 0.055, r1: 0.018, segments: 12u64, cap: true })
+    m.push_mesh(bloodshot.Mesh3D.ring(0.10, 0.18, 0.07, 0.012, 24u64),
+        bloodshot.Transform3D.at(v(-1.74, 0.0, 0.0)).compose(xf))
+    // Small attitude thruster blocks around the shoulder.
+    for k in 0..4u64 {
+        let a = k.to_f32() * std.f32.PI * 0.5 + 0.6
+        let yy = std.f32.sin(a) * 1.06
+        let zz = std.f32.cos(a) * 1.06
+        m.push_box(v(0.55, yy - 0.11, zz - 0.11), v(0.98, yy + 0.11, zz + 0.11), 1.0)
+    }
+    m
+}
+
+priv fn forward_module_mesh() -> bloodshot.Mesh3D {
+    let m = module_mesh(1.25, 2.6, 40u64)
+    // Sensor mast and dish above the forward hab module.
+    m.push_tube(v(-0.35, 1.22, 0.0), v(-0.35, 1.98, 0.0), bloodshot.TubeOptions {
+        r0: 0.050, r1: 0.024, segments: 10u64, cap: true
+    })
+    m.push_mesh(bloodshot.Mesh3D.ring(0.10, 0.36, 0.10, 0.025, 32u64),
+        bloodshot.Transform3D.at(v(-0.35, 2.12, 0.0)).rotated_about(v(1.0, 0.0, 0.0), 0.38))
+    m.push_tube(v(-0.35, 1.92, 0.0), v(-0.85, 1.92, 0.0), bloodshot.TubeOptions {
+        r0: 0.022, r1: 0.014, segments: 8u64, cap: true
+    })
+    m
+}
+priv fn engine_mesh() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let xf = xform_x()
+    m.push_mesh(bloodshot.Mesh3D.cylinder(0.95, 2.2, 40u64, true), xf)
+    // Three main bells plus two outboard manoeuvring nozzles.
+    let bells: [bloodshot.V3; 3] = [v(0.0, 0.52, 0.0), v(0.0, -0.28, 0.48), v(0.0, -0.28, -0.48)]
+    for b in bells {
+        m.push_tube(v(0.8, b.y, b.z), v(2.05, b.y * 1.35, b.z * 1.35), bloodshot.TubeOptions {
+            r0: 0.30, r1: 0.56, segments: 24u64, cap: true
+        })
+    }
+    for side in [-1.0f32, 1.0f32] {
+        m.push_tube(v(0.3, 0.0, side * 0.88), v(0.3, 0.0, side * 1.32), bloodshot.TubeOptions {
+            r0: 0.16, r1: 0.30, segments: 16u64, cap: true
+        })
+    }
+    // Heat exchanger fins.
+    for k in 0..6u64 {
+        let xx = -0.75 + k.to_f32() * 0.25
+        m.push_box(v(xx, -0.25, 0.97), v(xx + 0.10, 0.25, 1.06), 1.0)
+    }
+    m
+}
+priv fn solar_mesh(side: f32) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    // Local origin at panel centre; booms reach back toward the hull.
+    m.push_box(v(-2.7, -0.035, -0.92), v(2.7, 0.035, 0.92), 1.8)
+    for k in 0..7u64 {
+        let xx = -2.25 + k.to_f32() * 0.75
+        m.push_box(v(xx - 0.015, -0.05, -0.92), v(xx + 0.015, 0.05, 0.92), 1.8)
+    }
+    for k in 0..3u64 {
+        let zz = -0.62 + k.to_f32() * 0.62
+        m.push_box(v(-2.7, -0.05, zz - 0.015), v(2.7, 0.05, zz + 0.015), 1.8)
+    }
+    let near = -side * 1.74
+    let near_edge = -side * 0.92
+    m.push_tube(v(-1.6, 0.0, near), v(-1.6, 0.0, near_edge), bloodshot.TubeOptions { r0: 0.055, r1: 0.055, segments: 10u64, cap: true })
+    m.push_tube(v(1.6, 0.0, near), v(1.6, 0.0, near_edge), bloodshot.TubeOptions { r0: 0.055, r1: 0.055, segments: 10u64, cap: true })
+    m
+}
+priv fn windows_mesh() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    // Warm/cool cabin lights in the forward and mid modules (ship-local coordinates).
+    let rows: [f32; 3] = [0.42, 0.05, -0.35]
+    for y in rows {
+        for k in 0..5u64 {
+            let xx = -5.55 + k.to_f32() * 0.42
+            let zz = std.f32.sqrt(std.f32.max(0.2, 1.28 * 1.28 - y * y)) + 0.006
+            m.push_box(v(xx - 0.09, y - 0.032, zz), v(xx + 0.09, y + 0.032, zz + 0.010), 1.0)
+        }
+    }
+    for y in [0.55f32, 0.12f32, -0.30f32] {
+        for k in 0..7u64 {
+            let xx = -2.72 + k.to_f32() * 0.54
+            let zz = std.f32.sqrt(std.f32.max(0.2, 1.39 * 1.39 - y * y)) + 0.006
+            if xx > -1.25 && xx < 1.15 && y > -0.85 && y < 0.85 { continue }
+            m.push_box(v(xx - 0.09, y - 0.03, zz), v(xx + 0.09, y + 0.03, zz + 0.010), 1.0)
+        }
+    }
+    // Nose cockpit slit.
+    m.push_quad([v(-8.36, 0.34, 0.35), v(-7.98, 0.42, 0.66), v(-7.98, 0.20, 0.72), v(-8.36, 0.12, 0.43)],
+        bloodshot.UV3D { u: 0.0, v: 0.0 }, bloodshot.UV3D { u: 1.0, v: 1.0 })
+    m
+}
+priv fn nav_lights_mesh() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    m.push_tube(v(-1.0, 1.42, 0.0), v(-0.62, 1.42, 0.0), bloodshot.TubeOptions { r0: 0.045, r1: 0.045, segments: 10u64, cap: true })
+    m.push_tube(v(4.0, 1.32, 0.0), v(4.38, 1.32, 0.0), bloodshot.TubeOptions { r0: 0.045, r1: 0.045, segments: 10u64, cap: true })
+    m.push_tube(v(-0.2, -1.43, 0.0), v(0.18, -1.43, 0.0), bloodshot.TubeOptions { r0: 0.035, r1: 0.035, segments: 10u64, cap: true })
+    m
+}
+
+// Curved outer hull patch on the +Z side, radius R, spanning x in [-1.15, 1.15], y in [-0.72, 0.72].
+priv fn hull_patch(radius: f32, inset: f32) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let nx = 12u64
+    let ny = 8u64
+    let x0 = -1.15f32
+    let x1 = 1.15f32
+    let y0 = -0.72f32
+    let y1 = 0.72f32
+    let r = radius - inset
+    for j in 0..ny+1 {
+        let vv = j.to_f32() / ny.to_f32()
+        let yy = y0 + (y1 - y0) * vv
+        let zz = std.f32.sqrt(std.f32.max(0.0001, r * r - yy * yy))
+        for i in 0..nx+1 {
+            let uu = i.to_f32() / nx.to_f32()
+            let xx = x0 + (x1 - x0) * uu
+            let n = v(0.0, yy / r, zz / r).unit()
+            m.vertex(v(xx, yy, zz), n, uu, vv)
+        }
+    }
+    for j in 0..ny {
+        for i in 0..nx {
+            let a = j * (nx + 1) + i
+            let b = a + 1
+            let d = a + (nx + 1)
+            let c = d + 1
+            m.triangle(a, b, c)
+            m.triangle(a, c, d)
+        }
+    }
+    m
+}
+
+priv fn hex_bolt() -> bloodshot.Mesh3D { bloodshot.Mesh3D.hex_nut(0.24, 0.16, 0.07, 0.025) }
+priv fn debris_panel() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    m.push_mesh(bloodshot.Mesh3D.perforated_plate(bloodshot.PerforatedPlateOptions {
+        width: 1.5, depth: 1.0, thickness: 0.07, margin: 0.08, cols: 4u32, rows: 3u32
+        hole_radius: 0.075, chamfer: 0.012, hole_segs: 8u32, uv_scale: 1.0
+    }), bloodshot.Transform3D {}.rotated_about(v(1.0, 0.0, 0.0), std.f32.PI * 0.5))
+    m
+}
+priv fn spent_stage() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let xf = xform_x()
+    m.push_mesh(bloodshot.Mesh3D.cylinder(0.72, 2.6, 32u64, true), xf)
+    m.push_mesh(bloodshot.Mesh3D.cylinder(0.80, 0.16, 32u64, true), bloodshot.Transform3D.at(v(-0.95, 0.0, 0.0)).compose(xf))
+    m.push_mesh(bloodshot.Mesh3D.cylinder(0.80, 0.16, 32u64, true), bloodshot.Transform3D.at(v(0.95, 0.0, 0.0)).compose(xf))
+    m.push_tube(v(1.28, 0.0, 0.0), v(2.05, 0.0, 0.0), bloodshot.TubeOptions { r0: 0.30, r1: 0.52, segments: 20u64, cap: true })
+    m
+}
+priv fn hull_fragment(seed: u64) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let sx = hrange(seed, 0.55, 1.15)
+    let sy = hrange(seed + 1u64, 0.12, 0.28)
+    let sz = hrange(seed + 2u64, 0.35, 0.85)
+    m.push_beveled_aabb(v(-sx, -sy, -sz), v(sx, sy, sz), 0.05, 2u64)
+    m
+}
+
+priv fn stars_mesh(seed: u64) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    for i in 0..420u64 {
+        let d = radial_dir(seed + i * 13u64 + 3u64)
+        let dist = 210.0 + hash01(seed + i * 13u64 + 4u64) * 100.0
+        let mag = hash01(seed + i * 13u64 + 5u64)
+        let rr = 0.12 + std.f32.pow(mag, 4.0) * 0.80
+        m.push_mesh(bloodshot.Mesh3D.octahedron(rr), bloodshot.Transform3D.at(d.mul(dist)))
+    }
+    m
+}
+
+// ── Procedural Earth map ────────────────────────────────────────────────────────────────────────
+priv fn earth_texture(mut g: bloodshot.Geometry3D) -> bloodshot.Map3D fails { bloodshot.Error } {
+    let w = 1536u32
+    let h = 768u32
+    let c = bloodshot.Color2D.zeros(w, h)
+    let n = bloodshot.Noise { seed: 913u32 }
+    for yy in 0..h {
+        let vv = (yy.to_f32() + 0.5) / h.to_f32()
+        let lat = (0.5 - vv) * std.f32.PI
+        let cy = std.f32.cos(lat)
+        let sy = std.f32.sin(lat)
+        for xx in 0..w {
+            let uu = (xx.to_f32() + 0.5) / w.to_f32()
+            let lon = (uu - 0.5) * std.f32.TAU
+            let px = cy * std.f32.cos(lon)
+            let pz = cy * std.f32.sin(lon)
+            let cont = n.fbm3(px * 2.15 + 1.7, sy * 2.15 + 0.3, pz * 2.15 + 4.1, 5u32)
+            let detail = n.fbm3(px * 6.7 + 9.1, sy * 6.7, pz * 6.7 + 2.4, 4u32)
+            let fine = n.fbm3(px * 19.0 + 2.7, sy * 19.0 + 5.1, pz * 19.0 + 3.8, 3u32)
+            let land = smoother((cont + detail * 0.15 + fine * 0.055 + 0.03) / 0.16 + 0.5)
+            let ice = smoother((std.f32.abs(lat) - 1.04 + detail * 0.10) / 0.24)
+            let cloud_n = n.fbm3(px * 4.6 + 3.3, sy * 4.6 + 1.2, pz * 4.6 + 7.7, 5u32)
+                + 0.18 * n.fbm3(px * 13.0 + 2.1, sy * 13.0, pz * 13.0 + 6.0, 3u32)
+                + 0.07 * fine
+            let cloud = smoother((cloud_n - 0.05) / 0.22)
+            let ocean_d = 0.5 + 0.5 * detail
+            let ocean = mix3(v(0.008, 0.026, 0.070), v(0.022, 0.075, 0.165), clamp01(ocean_d))
+            let land_low = v(0.075, 0.062, 0.035)
+            let land_high = v(0.028, 0.055, 0.024)
+            let land_col = mix3(land_low, land_high, clamp01(0.5 + 0.5 * detail))
+            let surface = mix3(ocean, land_col, clamp01(land))
+            let icy = mix3(surface, v(0.66, 0.72, 0.78), clamp01(ice))
+            let lit = mix3(icy, v(0.72, 0.76, 0.80), clamp01(cloud * 0.82))
+            c.set(xx, yy, bloodshot.Rgba2D { r: lit.x, g: lit.y, b: lit.z, a: 1.0 })
+        }
+    }
+    c.upload_srgb(mut g)?
+}
+
+// ── Rig and mesh bank ───────────────────────────────────────────────────────────────────────────
+@derive(Copy)
+priv struct ShipChunk {
+    mesh: bloodshot.MeshId
+    rest: bloodshot.V3
+    kind: u8
+    axis: bloodshot.V3
+    spin: f32
+    drift: bloodshot.V3
+    start_s: f32
+}
+
+@derive(Copy)
+priv struct HullShard {
+    mesh: bloodshot.MeshId
+    centroid: bloodshot.V3
+    normal: bloodshot.V3
+    axis: bloodshot.V3
+    spin: f32
+}
+
+@derive(Copy)
+priv struct Interior {
+    floor: bloodshot.MeshId
+    ceiling: bloodshot.MeshId
+    walls: bloodshot.MeshId
+    back: bloodshot.MeshId
+    ribs: bloodshot.MeshId
+    pipes: bloodshot.MeshId
+    console: bloodshot.MeshId
+    screen: bloodshot.MeshId
+    warning: bloodshot.MeshId
+    torn: bloodshot.MeshId
+    arc_a: bloodshot.MeshId
+    arc_b: bloodshot.MeshId
+}
+
+@derive(Copy)
+pub struct World {
+    priv settings: Settings
+    priv earth: bloodshot.MeshId
+    priv earth_map: bloodshot.Map3D
+    priv stars: bloodshot.MeshId
+    priv field: bloodshot.MeshId
+    priv white: bloodshot.Map3D
+    priv chunks: [ShipChunk; 7]
+    priv shards: [HullShard; 9]
+    priv breach_backing: bloodshot.MeshId
+    priv windows: bloodshot.MeshId
+    priv nav_lights: bloodshot.MeshId
+    priv debris: [bloodshot.MeshId; 7]
+    priv interior: Interior
+}
+
+priv fn build_world(settings: Settings, mut g: bloodshot.Geometry3D) -> World fails { bloodshot.Error } {
+    let earth_map = earth_texture(mut g)?
+    let white = g.image(1u32, 1u32, [255u8, 255u8, 255u8, 255u8])?
+    let field = g.add(bloodshot.Mesh3D.panel())
+    let earth = g.add(bloodshot.Mesh3D.sphere(1.0, 3u64))
+    let stars = g.add(stars_mesh(settings.breakup_seed ^ 0x51a7u64))
+
+    let chunks: [ShipChunk; 7] = [ShipChunk {
+        mesh: field, rest: v(0.0, 0.0, 0.0), kind: 0u8, axis: v(0.0, 1.0, 0.0), spin: 0.0
+        drift: v(0.0, 0.0, 0.0), start_s: 17.4
+    }; 7]
+    chunks[0] = ShipChunk {
+        mesh: g.add(nose_mesh()), rest: v(-7.65, 0.0, 0.0), kind: 1u8
+        axis: v(-0.3, 0.8, 0.5), spin: 1.10, drift: v(-3.2, 1.9, 1.3), start_s: 16.15
+    }
+    chunks[1] = ShipChunk {
+        mesh: g.add(forward_module_mesh()), rest: v(-4.7, 0.0, 0.0), kind: 0u8
+        axis: v(0.4, 0.5, -0.7), spin: -0.86, drift: v(-2.0, 1.1, -1.6), start_s: 16.72
+    }
+    chunks[2] = ShipChunk {
+        mesh: g.add(module_mesh(1.38, 6.4, 48u64)), rest: v(-0.2, 0.0, 0.0), kind: 0u8
+        axis: v(0.2, -0.9, 0.4), spin: 0.55, drift: v(0.4, -0.8, -0.5), start_s: 17.0
+    }
+    chunks[3] = ShipChunk {
+        mesh: g.add(module_mesh(1.28, 2.4, 40u64)), rest: v(4.2, 0.0, 0.0), kind: 0u8
+        axis: v(-0.5, 0.7, 0.4), spin: 1.35, drift: v(2.1, 1.7, 1.4), start_s: 17.1
+    }
+    chunks[4] = ShipChunk {
+        mesh: g.add(engine_mesh()), rest: v(6.6, 0.0, 0.0), kind: 3u8
+        axis: v(0.5, -0.5, 0.7), spin: 1.52, drift: v(4.2, -1.2, 1.0), start_s: 17.32
+    }
+    chunks[5] = ShipChunk {
+        mesh: g.add(solar_mesh(1.0)), rest: v(0.45, 0.15, 3.20), kind: 2u8
+        axis: v(0.7, 0.6, -0.3), spin: 1.05, drift: v(0.6, -2.3, 4.5), start_s: 16.55
+    }
+    chunks[6] = ShipChunk {
+        mesh: g.add(solar_mesh(-1.0)), rest: v(0.45, -0.10, -3.20), kind: 2u8
+        axis: v(-0.6, 0.5, 0.6), spin: -1.28, drift: v(1.3, -1.6, -4.2), start_s: 16.62
+    }
+
+    // True curved-shell Voronoi fracture of the mid-hull panel on +Z.
+    let patch = hull_patch(1.38, 0.0)
+    let seeds: [bloodshot.V3; 9] = [
+        v(-0.82, -0.48, 1.290), v(-0.02, -0.56, 1.262), v(0.82, -0.46, 1.292)
+        v(-0.72, 0.02, 1.379), v(0.05, 0.00, 1.380), v(0.74, 0.02, 1.379)
+        v(-0.84, 0.49, 1.291), v(0.00, 0.55, 1.265), v(0.83, 0.48, 1.290)
+    ]
+    let cut = bloodshot.fracture_voronoi_shell(patch, seeds, bloodshot.VoronoiShellOptions {
+        thickness: 0.060, bevel: 0.016, rim_roughness: 0.55, density: 2700.0
+        impact_point: .Some(v(0.02, -0.02, 1.39)), edge_jitter: 0.28
+        seed: settings.breakup_seed ^ 0x9e37u64
+    })
+    let shards: [HullShard; 9] = [HullShard {
+        mesh: field, centroid: v(0.0, 0.0, 1.38), normal: v(0.0, 0.0, 1.0)
+        axis: v(0.4, 0.3, 0.8), spin: 1.0
+    }; 9]
+    for i in 0..9u64 {
+        if i < cut.len() {
+            let sh = cut[i]
+            let mm = g.add(sh.mesh)
+            shards[i] = HullShard {
+                mesh: mm, centroid: sh.centroid, normal: sh.normal
+                axis: radial_dir(settings.breakup_seed + i * 9u64 + 501u64)
+                spin: hrange(settings.breakup_seed + i * 9u64 + 502u64, 2.6, 7.4)
+            }
+        }
+    }
+    let breach_backing = g.add(hull_patch(1.38, -0.006))
+
+    let windows = g.add(windows_mesh())
+    let nav_lights = g.add(nav_lights_mesh())
+
+    let debris: [bloodshot.MeshId; 7] = [field; 7]
+    debris[0] = g.add(debris_panel())
+    debris[1] = g.add(hex_bolt())
+    debris[2] = g.add(hull_fragment(settings.breakup_seed + 201u64))
+    debris[3] = g.add(hull_fragment(settings.breakup_seed + 202u64))
+    debris[4] = g.add(spent_stage())
+    debris[5] = g.add(bloodshot.Mesh3D.slab(v(0.75, 0.10, 1.20), 0.03))
+    debris[6] = g.add(bloodshot.Mesh3D.slab(v(0.38, 0.12, 1.55), 0.02))
+
+    let interior = build_interior(mut g, field)
+
+    World {
+        settings, earth, earth_map, stars, field, white
+        chunks, shards, breach_backing, windows, nav_lights, debris, interior
+    }
+}
+
+priv fn room_quad(a: bloodshot.V3, b: bloodshot.V3, c: bloodshot.V3, d: bloodshot.V3, n: bloodshot.V3) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let uvs: [bloodshot.UV3D; 4] = [
+        bloodshot.UV3D { u: 0.0, v: 0.0 }, bloodshot.UV3D { u: 1.0, v: 0.0 }
+        bloodshot.UV3D { u: 1.0, v: 1.0 }, bloodshot.UV3D { u: 0.0, v: 1.0 }
+    ]
+    m.push_quad_uv([a, b, c, d], uvs, n)
+    m
+}
+
+priv fn build_interior(mut g: bloodshot.Geometry3D, field: bloodshot.MeshId) -> Interior {
+    // Floor and ceiling.
+    let floor = g.add(room_quad(v(-3.4, -1.8, 3.1), v(3.4, -1.8, 3.1), v(3.4, -1.8, -4.4), v(-3.4, -1.8, -4.4), v(0.0, 1.0, 0.0)))
+    let ceiling = g.add(room_quad(v(-3.4, 2.0, -4.4), v(3.4, 2.0, -4.4), v(3.4, 2.0, 3.1), v(-3.4, 2.0, 3.1), v(0.0, -1.0, 0.0)))
+    let side_mesh = bloodshot.Mesh3D {}
+    side_mesh.push_mesh(room_quad(v(-3.4, -1.8, 3.1), v(-3.4, -1.8, -4.4), v(-3.4, 2.0, -4.4), v(-3.4, 2.0, 3.1), v(1.0, 0.0, 0.0)), bloodshot.Transform3D {})
+    side_mesh.push_mesh(room_quad(v(3.4, -1.8, -4.4), v(3.4, -1.8, 3.1), v(3.4, 2.0, 3.1), v(3.4, 2.0, -4.4), v(-1.0, 0.0, 0.0)), bloodshot.Transform3D {})
+    let walls = g.add(side_mesh)
+    // Back wall built in four pieces around the breach opening x[-1.28, 1.18], y[-0.58, 1.14].
+    let wall_mesh = bloodshot.Mesh3D {}
+    wall_mesh.push_mesh(room_quad(v(-3.4, -1.8, -4.4), v(-1.28, -1.8, -4.4), v(-1.28, 2.0, -4.4), v(-3.4, 2.0, -4.4), v(0.0, 0.0, 1.0)), bloodshot.Transform3D {})
+    wall_mesh.push_mesh(room_quad(v(1.18, -1.8, -4.4), v(3.4, -1.8, -4.4), v(3.4, 2.0, -4.4), v(1.18, 2.0, -4.4), v(0.0, 0.0, 1.0)), bloodshot.Transform3D {})
+    wall_mesh.push_mesh(room_quad(v(-1.28, -1.8, -4.4), v(1.18, -1.8, -4.4), v(1.18, -0.58, -4.4), v(-1.28, -0.58, -4.4), v(0.0, 0.0, 1.0)), bloodshot.Transform3D {})
+    wall_mesh.push_mesh(room_quad(v(-1.28, 1.14, -4.4), v(1.18, 1.14, -4.4), v(1.18, 2.0, -4.4), v(-1.28, 2.0, -4.4), v(0.0, 0.0, 1.0)), bloodshot.Transform3D {})
+    let back = g.add(wall_mesh)
+
+    // Structural ribs, ceiling cross-beams and a floor slot grid.
+    let ribs = bloodshot.Mesh3D {}
+    for xx in [-2.4f32, -1.15f32, 1.15f32, 2.4f32] {
+        ribs.push_box(v(xx - 0.08, -1.8, -4.38), v(xx + 0.08, 1.98, -4.26), 1.0)
+    }
+    for xx in [-3.32f32, 3.16f32] {
+        for zz in [-3.6f32, -1.2f32, 1.2f32] {
+            ribs.push_box(v(xx, -1.8, zz - 0.09), v(xx + 0.16, 2.0, zz + 0.09), 1.0)
+        }
+    }
+    for zz in [-3.4f32, -1.0f32, 1.3f32] {
+        ribs.push_box(v(-3.4, 1.74, zz - 0.10), v(3.4, 1.98, zz + 0.10), 1.0)
+    }
+    for k in 0..6u64 {
+        let zz = -3.1 + k.to_f32() * 0.95
+        ribs.push_box(v(-3.36, -1.78, zz - 0.025), v(3.36, -1.72, zz + 0.025), 1.0)
+    }
+    let ribs_id = g.add(ribs)
+
+    // Overhead pipes and cable runs.
+    let pipes = bloodshot.Mesh3D {}
+    for k in 0..4u64 {
+        let yy = 1.46 - k.to_f32() * 0.11
+        let zz = 2.65 - k.to_f32() * 0.23
+        pipes.push_tube(v(-3.35, yy, zz), v(-0.6, yy, zz), bloodshot.TubeOptions {
+            r0: 0.055 + k.to_f32() * 0.008, r1: 0.055 + k.to_f32() * 0.008, segments: 10u64, cap: true
+        })
+        pipes.push_tube(v(0.6, yy, zz), v(3.35, yy, zz), bloodshot.TubeOptions {
+            r0: 0.055 + k.to_f32() * 0.008, r1: 0.055 + k.to_f32() * 0.008, segments: 10u64, cap: true
+        })
+    }
+    pipes.push_cable(v(-3.2, 1.30, -3.8), v(1.7, 1.38, -1.1), bloodshot.CableOptions { sag: 0.35, radius: 0.035, steps: 24u64, segments: 8u64 })
+    pipes.push_cable(v(-2.8, 1.52, 0.8), v(0.4, 1.42, -2.6), bloodshot.CableOptions { sag: 0.28, radius: 0.028, steps: 20u64, segments: 8u64 })
+    let pipes_id = g.add(pipes)
+
+    // A side console and its emissive displays.
+    let console = bloodshot.Mesh3D {}
+    console.push_box(v(-3.20, -1.76, -2.6), v(-2.60, -0.62, -0.9), 1.0)
+    console.push_beveled_aabb(v(-3.16, -0.82, -2.45), v(-2.42, -0.42, -1.05), 0.045, 2u64)
+    let console_id = g.add(console)
+    let screen = bloodshot.Mesh3D {}
+    screen.push_quad([v(-2.405, -0.70, -2.28), v(-2.405, -0.70, -1.22), v(-2.405, -0.48, -1.22), v(-2.405, -0.48, -2.28)],
+        bloodshot.UV3D { u: 0.0, v: 0.0 }, bloodshot.UV3D { u: 1.0, v: 1.0 })
+    let screen_id = g.add(screen)
+
+    // Warning strips along the ceiling and a floor-level emergency bar.
+    let warning = bloodshot.Mesh3D {}
+    warning.push_box(v(-2.9, 1.88, 1.9), v(-1.2, 1.92, 2.0), 1.0)
+    warning.push_box(v(1.2, 1.88, 1.9), v(2.9, 1.92, 2.0), 1.0)
+    warning.push_box(v(2.78, -1.55, -3.1), v(2.84, -0.9, -2.98), 1.0)
+    let warning_id = g.add(warning)
+
+    // Torn metal petals around the breach rim.
+    let torn = bloodshot.Mesh3D {}
+    let flaps: [bloodshot.V3; 6] = [v(-1.28, 0.32, -4.37), v(1.18, 0.24, -4.37), v(0.42, -0.58, -4.37), v(-0.35, 1.14, -4.37), v(0.72, 1.14, -4.37), v(-0.85, 1.14, -4.37)]
+    for i in 0..6u64 {
+        let b = flaps[i]
+        let j = i.to_f32() * 1.9
+        torn.push_quad([
+            b.add(v(-0.24, -0.14, 0.02)), b.add(v(0.20, -0.05, 0.02))
+            b.add(v(0.16 + 0.10 * std.f32.sin(j), 0.20, 0.32 + 0.08 * std.f32.cos(j)))
+            b.add(v(-0.16, 0.16, 0.20 + 0.06 * std.f32.cos(j * 1.7)))
+        ], bloodshot.UV3D { u: 0.0, v: 0.0 }, bloodshot.UV3D { u: 1.0, v: 1.0 })
+    }
+    let torn_id = g.add(torn)
+
+    // Two arc meshes anchored to actual room contacts.
+    let arc_a = bloodshot.Mesh3D {}
+    arc_a.discharge(bloodshot.Discharge3D {
+        source: v(-1.36, 1.12, -3.93), sink: v(0.30, -0.52, -3.68), radius: 0.014
+        seed: 733u64, wander: 0.15, forks: 5u64, bow: v(0.34, 0.16, 0.42)
+    })
+    let arc_b = bloodshot.Mesh3D {}
+    arc_b.discharge(bloodshot.Discharge3D {
+        source: v(1.22, -0.40, -3.86), sink: v(2.38, 1.05, -3.98), radius: 0.010
+        seed: 991u64, wander: 0.14, forks: 4u64, bow: v(-0.22, 0.18, 0.30)
+    })
+    let arc_a_id = g.add(arc_a)
+    let arc_b_id = g.add(arc_b)
+
+    Interior {
+        floor, ceiling, walls, back, ribs: ribs_id, pipes: pipes_id, console: console_id
+        screen: screen_id, warning: warning_id, torn: torn_id, arc_a: arc_a_id, arc_b: arc_b_id
+    }
+}
+
+// ── Chunk motion & cameras ──────────────────────────────────────────────────────────────────────
+priv fn chunk_pose(c: ShipChunk, t: f32) -> bloodshot.Transform3D {
+    let dt = t - c.start_s
+    if dt <= 0.0 { return bloodshot.Transform3D.at(c.rest) }
+    let reach = 1.0 - std.f32.exp(-dt * 0.62)
+    let accel = 0.18 * dt * dt
+    let disp = c.drift.mul(reach + accel * 0.14)
+    let ang = c.spin * dt * (1.0 + 0.12 * dt)
+    bloodshot.Transform3D.at(c.rest.add(disp)).rotated_about(c.axis.unit(), ang)
+}
+
+priv fn ship_pose(t: f32) -> bloodshot.Transform3D {
+    // Shot 1: slow, stranded tumble. Shot 2a: mostly steady under strain.
+    let drift = v(0.0, 0.12 * std.f32.sin(t * 0.55), 0.0)
+    let roll = 0.045 * std.f32.sin(t * 0.43 + 0.4)
+    let yaw = 0.022 * std.f32.sin(t * 0.31)
+    bloodshot.Transform3D.at(drift).rotated_about(v(1.0, 0.0, 0.0), roll).rotated_about(v(0.0, 1.0, 0.0), yaw)
+}
+
+priv fn shake(t: f32, hit: f32, amp: f32, freq: f32) -> bloodshot.V3 {
+    let dt = t - hit
+    if dt < 0.0 { return v(0.0, 0.0, 0.0) }
+    let e = amp * std.f32.exp(-dt * 4.2) * ramp_s(dt, 0.0, 0.08)
+    v(std.f32.sin(dt * freq) * e, std.f32.sin(dt * freq * 1.17 + 1.3) * e, std.f32.sin(dt * freq * 0.83 + 2.2) * e * 0.5)
+}
+
+priv fn cam_lens(eye: bloodshot.V3, target: bloodshot.V3, focus: f32, focal: f32, stop: f32, squeeze: f32, roll_deg: f32) -> bloodshot.Camera3D {
+    let base = bloodshot.Camera3D.photograph(eye, target, focus, 0.024, focal, stop)
+    bloodshot.Camera3D { blades: 7u32, blade_angle_deg: 12.0, anamorphic_squeeze: squeeze, cats_eye: 0.22, roll_deg, ..base }
+}
+
+priv fn camera_shot1(t: f32) -> bloodshot.Camera3D {
+    let u = bezier((t - 0.0) / 7.0)
+    let eye = v(-15.8 + 4.2 * u, 4.5 - 1.9 * u, 20.5 - 2.2 * u)
+    let aim = v(-0.5, 0.1, 0.0)
+    cam_lens(eye, aim, eye.distance(aim), 0.030, 4.0, 1.35, -3.0 + 2.0 * u)
+}
+
+priv fn camera_shot2a(t: f32) -> bloodshot.Camera3D {
+    let u = bezier((t - 7.0) / 3.5)
+    let sh = shake(t, IMPACT_S, 0.055, 57.0)
+    let eye = v(1.55 - 0.20 * u, 0.78 - 0.16 * u, 8.55 - 0.55 * u).add(sh)
+    let aim = v(-0.05, 0.02, 1.12).add(sh.mul(0.45))
+    cam_lens(eye, aim, 7.30, 0.048, 2.8, 1.85, -1.5)
+}
+
+priv fn camera_shot2b(t: f32) -> bloodshot.Camera3D {
+    let u = bezier((t - 10.5) / 4.5)
+    let sh = shake(t, 11.15, 0.012, 31.0).add(shake(t, 13.35, 0.016, 39.0))
+    let eye = v(0.08 - 0.08 * u, 0.30 + 0.02 * u, 2.22 - 0.20 * u).add(sh)
+    let aim = v(-0.03, -0.03, -4.35).add(sh.mul(0.5))
+    cam_lens(eye, aim, 6.8, 0.027, 2.5, 1.15, 0.4)
+}
+
+priv fn camera_shot4(t: f32) -> bloodshot.Camera3D {
+    let u = bezier((t - 15.0) / 7.5)
+    let sh = shake(t, BLAST_S, 0.17, 47.0).add(shake(t, 19.05, 0.06, 51.0))
+    let eye = v(9.6 + 4.8 * u, 5.4 + 1.8 * u, 23.6 + 7.0 * u).add(sh)
+    let aim = v(-0.4, -0.2 + 0.2 * u, -0.4).add(sh.mul(0.35))
+    cam_lens(eye, aim, eye.distance(aim), 0.034, 4.2, 1.45, 1.4 - 2.8 * u)
+}
+
+priv fn camera_shot5(t: f32) -> bloodshot.Camera3D {
+    let u = bezier((t - 22.5) / 7.5)
+    let sh = shake(t, 27.15, 0.06, 33.0)
+    let eye = v(-14.2 + 2.2 * u, 6.4 - 1.2 * u, 26.8 + 2.6 * u).add(sh)
+    let aim = v(0.4 - 0.8 * u, -0.8 - 0.6 * u, 0.0).add(sh.mul(0.4))
+    cam_lens(eye, aim, eye.distance(aim), 0.029, 4.0, 1.55, 3.5 + 3.2 * u)
+}
+
+// ── Reusable scene elements ─────────────────────────────────────────────────────────────────────
+priv fn emit_earth(r: World, mut s: bloodshot.Scene3D, center: bloodshot.V3, radius: f32, glow: bool) {
+    let mat = if glow { earth_glow_material(r) } else { earth_lit_material(r) }
+    s.instance(r.earth, bloodshot.Transform3D.at(center).scaled(radius, radius, radius), mat)
+}
+priv fn emit_stars(r: World, mut s: bloodshot.Scene3D) {
+    s.instance(r.stars, bloodshot.Transform3D {}, emitter_material(v(3.0, 3.7, 4.8)))
+}
+priv fn chunk_material(c: ShipChunk, heat: f32, r: World) -> bloodshot.Material3D {
+    if c.kind == 1u8 { return tile_material() }
+    if c.kind == 2u8 { return solar_material() }
+    if c.kind == 3u8 { return engine_material() }
+    if heat > 0.55 { return hot_hull_material(heat, r) }
+    hull_material()
+}
+priv fn emit_ship_intact(r: World, mut s: bloodshot.Scene3D, t: f32, heat: f32) {
+    let ship = ship_pose(t)
+    for c in r.chunks {
+        let pose = ship.compose(chunk_pose(c, t))
+        s.instance(c.mesh, pose, chunk_material(c, heat, r))
+    }
+    // Hull breach shards remain assembled until the impact.
+    let mid_pose = ship.compose(chunk_pose(r.chunks[2], t))
+    let hit = IMPACT_S
+    let dt = t - hit
+    let hit_on: f32 = if dt >= 0.0 { 1.0 } else { 0.0 }
+    for sh in r.shards {
+        let rest = bloodshot.Transform3D.at(sh.centroid)
+        let pose = if hit_on > 0.5 {
+            let out = sh.normal.mul(0.35 * dt + 1.8 * dt * dt)
+            let push = sh.normal.mul(0.05 * ramp_s(dt, 0.0, 0.06))
+            let drift = radial_dir(r.settings.breakup_seed + sh.mesh.index.to_u64() * 5u64 + 77u64).mul(dt * 1.55)
+            let tumble = sh.spin * dt
+            bloodshot.Transform3D.at(sh.centroid.add(out).add(push).add(drift)).rotated_about(sh.axis, tumble)
+        } else { rest }
+        let shard_mat: bloodshot.Material3D = if hit_on > 0.5 && dt > 0.55 { hot_hull_material(0.25 + heat, r) } else { hull_material() }
+        s.instance(sh.mesh, mid_pose.compose(pose), shard_mat)
+    }
+    if hit_on > 0.5 {
+        let bp = bloodshot.Transform3D.at(v(0.0, 0.0, 0.0))
+        s.instance(r.breach_backing, mid_pose.compose(bp), bloodshot.Material3D {
+            albedo: v(0.014, 0.016, 0.020), metallic: 0.2, roughness: 0.78
+            emission: v(0.035, 0.012, 0.004), emissive_map: r.white
+        })
+    }
+    if t < 16.35 {
+        s.instance(r.windows, ship.compose(bloodshot.Transform3D {}), emitter_material(v(1.55, 1.08, 0.58)))
+        let pulse = 0.55 + 0.45 * std.f32.sin(t * 2.8)
+        s.instance(r.nav_lights, ship.compose(bloodshot.Transform3D {}), emitter_material(v(3.5 * pulse, 0.22 * pulse, 0.08 * pulse)))
+    }
+}
+
+priv fn debris_pose(pos: bloodshot.V3, axis: bloodshot.V3, ang: f32, scale: f32) -> bloodshot.Transform3D {
+    bloodshot.Transform3D.at(pos).rotated_about(axis.unit(), ang).scaled(scale, scale, scale)
+}
+
+priv fn emit_debris_field(r: World, mut s: bloodshot.Scene3D, t: f32, count: u32, base_seed: u64) {
+    let dens = r.settings.debris_density
+    let n = std.num.min<u32>((count.to_f32() * dens).to_u32(), 240u32)
+    let sh = 1.0 / 48.0
+    for i in 0..n.to_u64() {
+        let k = base_seed + i * 23u64
+        let typ = i % 7u64
+        let mesh = r.debris[typ]
+        let dir = radial_dir(k + 7u64)
+        let radius = hrange(k + 1u64, 9.0, 26.0)
+        let center = v(hrange(k + 2u64, -6.0, 6.0), 0.0, hrange(k + 3u64, -6.0, 8.0))
+        let vel = v(hrange(k + 4u64, -0.55, 0.55), hrange(k + 5u64, -0.28, 0.34), hrange(k + 6u64, -0.38, 0.34))
+        let drift = center.add(dir.mul(radius)).add(vel.mul(t))
+        let axis = radial_dir(k + 8u64)
+        let spin = hrange(k + 9u64, 0.25, 1.6)
+        let sc = hrange(k + 10u64, 0.35, 1.25)
+        let p0 = drift
+        let p1 = drift.add(vel.mul(sh))
+        s.moving_instance_trs(mesh, debris_pose(p0, axis, spin * t, sc), debris_pose(p1, axis, spin * (t + sh), sc), hull_material())
+    }
+}
+
+priv fn rand_unit(seed: u64) -> bloodshot.V3 {
+    let z = hs(seed + 1u64) * 0.98
+    let a = hash01(seed + 2u64) * std.f32.TAU
+    let r = std.f32.sqrt(std.f32.max(0.0, 1.0 - z * z))
+    v(std.f32.cos(a) * r, z, std.f32.sin(a) * r)
+}
+
+priv fn spark_material() -> bloodshot.Material3D {
+    emitter_material(v(23.0, 7.6, 1.3))
+}
+priv fn ember_material() -> bloodshot.Material3D {
+    emitter_material(v(21.0, 5.6, 0.85))
+}
+priv fn plasma_glow_material() -> bloodshot.Material3D {
+    emitter_material(v(9.0, 14.5, 26.0))
+}
+
+priv fn spark_burst(origin: bloodshot.V3, dir: bloodshot.V3, seed: u64, count: u32,
+    age: f32, life: f32, speed_lo: f32, speed_hi: f32, spread: f32, gravity: bloodshot.V3,
+    shutter_s: f32, size: f32) -> bloodshot.SphereCloud3D {
+    let cloud = bloodshot.SphereCloud3D {}
+    if age <= 0.0 || count == 0u32 { return cloud }
+    let d0 = dir.unit()
+    for i in 0..count.to_u64() {
+        let k = seed + i * 37u64
+        let delay = hash01(k + 1u64) * 0.32
+        let a = age - delay
+        if a < 0.0 || a > life { continue }
+        let rnd = rand_unit(k + 2u64)
+        let vdir = d0.mul(1.0 - 0.45 * spread).add(rnd.mul(spread)).unit()
+        let sp = hrange(k + 3u64, speed_lo, speed_hi)
+        let p = origin.add(vdir.mul(sp * a)).add(gravity.mul(a * a * 0.5))
+        let u = clamp01(a / life)
+        let fade = clamp01(a * 16.0) * (1.0 - u * u)
+        if fade <= 0.03 { continue }
+        let vel_world = vdir.mul(sp).add(gravity.mul(a))
+        let disp = vel_world.mul(shutter_s)
+        let rad = size * hrange(k + 4u64, 0.45, 1.45) * (0.35 + 0.65 * (1.0 - u))
+        let axis = if disp.length() > 0.0001 { disp.unit() } else { vdir }
+        let st = 1.0 + disp.length() * 0.75
+        cloud.push_droplet(bloodshot.Droplet {
+            pos: p.add(disp.mul(0.5)), radius: rad, vel: disp, stretch: st, axis: .Some(axis)
+            tint: v(1.0, 0.52 + 0.34 * hash01(k + 5u64), 0.15 + 0.30 * hash01(k + 6u64))
+        })
+    }
+    cloud
+}
+
+priv fn spark_stream(origin: bloodshot.V3, dir: bloodshot.V3, seed: u64, count: u32,
+    time_s: f32, life: f32, speed_lo: f32, speed_hi: f32, spread: f32, gravity: bloodshot.V3,
+    shutter_s: f32, size_lo: f32, size_hi: f32) -> bloodshot.SphereCloud3D {
+    let cloud = bloodshot.SphereCloud3D {}
+    if time_s <= 0.0 || count == 0u32 { return cloud }
+    let d0 = dir.unit()
+    for i in 0..count.to_u64() {
+        let k = seed + i * 41u64
+        let u0 = time_s / life + hash01(k + 1u64)
+        let cyc = std.f32.floor(u0)
+        let age = (u0 - cyc) * life
+        let id = k + (cyc.to_u32() % 1024u32).to_u64() * 104729u64
+        let rnd = rand_unit(id + 2u64)
+        let lat = rnd.sub(d0.mul(rnd.dot(d0)))
+        let pp = origin.add(d0.mul(hrange(id + 3u64, speed_lo, speed_hi) * age))
+            .add(lat.mul(spread * (0.35 + 0.9 * age / life)))
+            .add(gravity.mul(age * age * 0.5))
+        let u = clamp01(age / life)
+        let fade = clamp01(age * 14.0) * clamp01((1.0 - u) * 3.5)
+        if fade <= 0.04 { continue }
+        let sp = hrange(id + 4u64, speed_lo, speed_hi)
+        let disp = (d0.mul(sp).add(lat.mul(spread * 1.4)).add(gravity.mul(age))).mul(shutter_s)
+        let rad = size_lo + (size_hi - size_lo) * hash01(id + 5u64) * (0.4 + 0.6 * fade)
+        let axis = if disp.length() > 0.0001 { disp.unit() } else { d0 }
+        cloud.push_droplet(bloodshot.Droplet {
+            pos: pp, radius: rad, vel: disp, stretch: 1.0 + disp.length() * 0.9, axis: .Some(axis)
+            tint: v(1.0, 0.50 + 0.32 * hash01(id + 6u64), 0.14 + 0.30 * hash01(id + 7u64))
+        })
+    }
+    cloud
+}
+
+priv fn spark_trail(head: bloodshot.V3, dir: bloodshot.V3, seed: u64, count: u32,
+    time_s: f32, life: f32, speed: f32, spread: f32, gravity: bloodshot.V3,
+    shutter_s: f32, size_lo: f32, size_hi: f32) -> bloodshot.SphereCloud3D {
+    let cloud = bloodshot.SphereCloud3D {}
+    if time_s <= 0.0 || count == 0u32 { return cloud }
+    let d0 = dir.unit()
+    for i in 0..count.to_u64() {
+        let k = seed + i * 43u64
+        let u0 = time_s / life + hash01(k + 1u64)
+        let cyc = std.f32.floor(u0)
+        let age = (u0 - cyc) * life
+        let id = k + (cyc.to_u32() % 1024u32).to_u64() * 104729u64
+        let rnd = rand_unit(id + 2u64)
+        let lat = rnd.sub(d0.mul(rnd.dot(d0)))
+        let pp = head.sub(d0.mul(speed * age))
+            .add(lat.mul(spread * (0.35 + 0.95 * age / life)))
+            .add(gravity.mul(age * age * 0.5))
+        let u = clamp01(age / life)
+        let fade = clamp01(age * 12.0) * clamp01((1.0 - u) * 2.8)
+        if fade <= 0.04 { continue }
+        let disp = d0.mul(-speed).add(lat.mul(spread * 1.3)).add(gravity.mul(age)).mul(shutter_s)
+        let rad = (size_lo + (size_hi - size_lo) * hash01(id + 4u64)) * (0.35 + 0.65 * fade)
+        let axis = if disp.length() > 0.0001 { disp.unit() } else { d0 }
+        cloud.push_droplet(bloodshot.Droplet {
+            pos: pp, radius: rad, vel: disp, stretch: 1.0 + disp.length() * 0.85, axis: .Some(axis)
+            tint: v(1.0, 0.45 + 0.35 * hash01(id + 5u64), 0.10 + 0.24 * hash01(id + 6u64))
+        })
+    }
+    cloud
+}
+
+priv fn mist_puff(r: World, mut s: bloodshot.Scene3D, center: bloodshot.V3, radii: bloodshot.V3,
+    vel: bloodshot.V3, extinction: bloodshot.V3, source: bloodshot.V3, roll: f32, folds: f32,
+    seed: u64, shutter_s: f32) {
+    let xf = bloodshot.Transform3D {
+        x: v(radii.x, 0.0, 0.0), y: v(0.0, radii.y, 0.0), z: v(0.0, 0.0, radii.z), origin: center
+    }
+    s.mist(r.field, xf, bloodshot.Mist3D {
+        extinction, source, travel: vel.mul(shutter_s), roll, folds, seed
+    })
+}
+
+// ── Shot 2 interior ─────────────────────────────────────────────────────────────────────────────
+priv fn emit_interior(r: World, mut s: bloodshot.Scene3D, t: f32, shutter_s: f32) {
+    let inr = r.interior
+    let wall = interior_material()
+    s.instance(inr.floor, bloodshot.Transform3D {}, floor_material())
+    s.instance(inr.ceiling, bloodshot.Transform3D {}, floor_material())
+    s.instance(inr.walls, bloodshot.Transform3D {}, wall)
+    s.instance(inr.back, bloodshot.Transform3D {}, wall)
+    s.instance(inr.ribs, bloodshot.Transform3D {}, frame_material())
+    s.instance(inr.pipes, bloodshot.Transform3D {}, frame_material())
+    s.instance(inr.console, bloodshot.Transform3D {}, engine_material())
+    s.instance(inr.screen, bloodshot.Transform3D {}, emitter_material(v(0.25, 1.1, 1.75)))
+    let pulse = 0.42 + 0.58 * (0.5 + 0.5 * std.f32.sin(t * 3.6))
+    s.instance(inr.warning, bloodshot.Transform3D {}, emitter_material(v(3.4 * pulse, 0.28 * pulse, 0.08 * pulse)))
+    s.instance(inr.torn, bloodshot.Transform3D {}, frame_material())
+    // A few fracture shards hang from the breach lip, clear of the opening.
+    for i in 0..6u64 {
+        let sh = r.shards[i]
+        let py = if (i % 2u64) == 0u64 { 1.14 } else { -0.58 }
+        let p = v(-1.15 + i.to_f32() * 0.43, py + hrange(700u64 + i, -0.05, 0.10), -4.34)
+        let pose = bloodshot.Transform3D.at(p).rotated_about(radial_dir(800u64 + i), 0.5 + i.to_f32() * 0.7).scaled(0.38, 0.38, 0.38)
+        s.instance(sh.mesh, pose, frame_material())
+    }
+    // Earth outside the breach, as a mapped emitter so the view stays legible in the dark deck.
+    emit_earth(r, mut s, v(2.5, -18.0, -46.0), 20.0, true)
+    // Arc bursts (two per shot, timed to the cause).
+    let arc_vis: f32 = if (t > 11.15 && t < 11.42) || (t > 11.82 && t < 11.92) || (t > 12.55 && t < 12.68)
+        || (t > 13.35 && t < 13.64) || (t > 14.18 && t < 14.30) { 1.0 } else { 0.0 }
+    if arc_vis > 0.5 {
+        s.instance(inr.arc_a, bloodshot.Transform3D {}, emitter_material(v(2.4, 4.8, 7.8)))
+        if t > 12.0 { s.instance(inr.arc_b, bloodshot.Transform3D {}, emitter_material(v(1.6, 3.6, 6.2))) }
+    }
+    // Practical lighting: cold breach spill, red emergency pools, warm reflective fill.
+    let flicker = 0.80 + 0.20 * std.f32.sin(t * 7.1)
+    s.point_light(r.field, bloodshot.PointLight3D {
+        position: v(0.1, 0.2, -4.6), intensity: v(72.0, 98.0, 132.0), softening2: 4.6, radius: 0.15
+    })
+    s.point_light(r.field, bloodshot.PointLight3D {
+        position: v(-2.5, 1.35, 0.9), intensity: v(34.0 * flicker, 4.8 * flicker, 1.15 * flicker), softening2: 2.4, radius: 0.12
+    })
+    s.point_light(r.field, bloodshot.PointLight3D {
+        position: v(2.2, 1.25, -1.6), intensity: v(30.0 * flicker, 4.0 * flicker, 0.95 * flicker), softening2: 2.6, radius: 0.12
+    })
+    if arc_vis > 0.5 {
+        s.point_light(r.field, bloodshot.PointLight3D {
+            position: v(0.2, 0.4, -3.2), intensity: v(16.0, 29.0, 44.0), softening2: 2.0, radius: 0.08
+        })
+    }
+    // Decompression smoke, cold gas pockets and a stream of sparks through the breach.
+    let dens = r.settings.debris_density
+    let tt = t - 10.5
+    for i in 0..2u64 {
+        let ff = i.to_f32()
+        let side = -1.0 + 2.0 * ff
+        let zc = -2.15 + tt * (0.58 + 0.10 * ff) + ff * 0.8
+        if zc > 2.15 { continue }
+        let c = v(side * (1.75 + 0.10 * std.f32.sin(tt * 0.8 + ff)),
+            0.10 + 0.55 * ff + 0.10 * std.f32.sin(tt * 1.1 + ff * 1.9), zc)
+        mist_puff(r, mut s, c, v(0.52 + 0.08 * ff, 0.34 + 0.06 * ff, 0.44 + 0.06 * ff),
+            v(0.04, 0.02, 0.48), v(0.22 + 0.05 * ff, 0.29 + 0.06 * ff, 0.39 + 0.07 * ff),
+            v(0.032, 0.048, 0.074), tt * 0.55 + ff * 0.9, 0.62 + 0.08 * ff,
+            r.settings.breakup_seed + 0x7700u64 + i * 7u64, shutter_s)
+    }
+    let nstream = std.num.min<u32>((64.0 * dens).to_u32(), 160u32)
+    if t > 10.62 {
+        let sc = spark_stream(v(-0.10, 0.30, -4.10), v(0.08, -0.06, 1.0),
+            r.settings.breakup_seed + 0x6b01u64, nstream, t - 10.62, 1.05, 1.9, 6.4, 1.22,
+            v(0.0, -2.8, 0.0), shutter_s, 0.020, 0.052)
+        s.sphere_cloud(sc, bloodshot.Transform3D {}, spark_material())
+    }
+    let nb = std.num.min<u32>((78.0 * dens).to_u32(), 190u32)
+    let b1 = spark_burst(v(-0.05, 0.32, -4.02), v(0.12, 0.10, 1.0),
+        r.settings.breakup_seed + 0x6b11u64, nb, t - 11.15, 0.88, 1.4, 7.6, 1.05,
+        v(0.0, -3.0, 0.0), shutter_s, 0.031)
+    s.sphere_cloud(b1, bloodshot.Transform3D {}, spark_material())
+    let b2 = spark_burst(v(0.02, 0.28, -4.02), v(0.10, 0.06, 1.0),
+        r.settings.breakup_seed + 0x6b21u64, nb, t - 13.35, 0.82, 1.5, 8.2, 1.0,
+        v(0.0, -3.0, 0.0), shutter_s, 0.033)
+    s.sphere_cloud(b2, bloodshot.Transform3D {}, spark_material())
+    if (t > 10.7 && t < 15.0) {
+        s.point_light(r.field, bloodshot.PointLight3D {
+            position: v(0.0, 0.15, -2.6), intensity: v(6.0, 1.9, 0.55)
+            softening2: 2.2, radius: 0.18
+        })
+        s.point_light(r.field, bloodshot.PointLight3D {
+            position: v(0.0, 0.85, -2.9), intensity: v(24.0, 32.0, 43.0)
+            softening2: 3.0, radius: 0.25
+        })
+    }
+}
+
+// ── Painter ─────────────────────────────────────────────────────────────────────────────────────
+priv fn trace_for(shot: u8, heat: f32) -> bloodshot.Trace3D {
+    let env = if shot == 5u8 { v(0.020, 0.018, 0.022) } else if shot == 4u8 { v(0.016, 0.020, 0.030) } else if shot == 3u8 { v(0.006, 0.008, 0.014) } else { v(0.007, 0.011, 0.021) }
+    let air = if shot == 2u8 {
+        bloodshot.Air3D { bounds: .Some(bloodshot.AirBox3D {
+            center: v(0.0, 0.25, 1.6), half_size: v(6.0, 4.8, 6.8), feather: 0.28 }), steps: 8u32 }
+    } else if shot == 3u8 {
+        bloodshot.Air3D { bounds: .Some(bloodshot.AirBox3D {
+            center: v(0.0, 0.25, -2.3), half_size: v(3.4, 2.8, 3.6), feather: 0.16 }), steps: 8u32 }
+    } else if shot == 4u8 {
+        bloodshot.Air3D { bounds: .Some(bloodshot.AirBox3D {
+            center: v(0.2, 1.1, 0.6), half_size: v(8.5, 7.5, 7.5), feather: 0.35 }), steps: 10u32 }
+    } else if shot == 5u8 {
+        bloodshot.Air3D { bounds: .Some(bloodshot.AirBox3D {
+            center: v(1.8, -0.6, 0.2), half_size: v(11.0, 9.5, 8.0), feather: 0.4 }), steps: 10u32 }
+    } else { bloodshot.Air3D {} }
+    bloodshot.Trace3D {
+        spp: if shot == 5u8 { 26u32 } else if shot == 3u8 { 28u32 } else { 32u32 }
+        bounces: 4u32, denoise_passes: 1u32, coverage_filter: 0.55
+        environment: env, exposure: if shot == 3u8 { 1.0 } else { 1.05 }
+        firefly_limit: 14.0, air
+    }
+}
+
+priv fn draw_shot(r: World, sample: bloodshot.Sample, mut stage: bloodshot.Stage) {
+    let t = bloodshot.secs(sample.t_ns)
+    let sh_s = stage.shutter_s
+    if sample.t_ns < CUT1_NS {
+        // 1. Stranded drift & orbital framing.
+        let cam = camera_shot1(t)
+        let close = camera_shot1(t + sh_s)
+        stage.scene3d.begin_shutter(cam, close, trace_for(1u8, 0.0))
+        emit_stars(r, mut stage.scene3d)
+        emit_earth(r, mut stage.scene3d, v(3.6, -201.0, -246.0), 192.0, false)
+        emit_ship_intact(r, mut stage.scene3d, t, 0.0)
+        stage.scene3d.directional(r.field, v(-0.45, -0.62, -0.65).unit(), 0.8, v(4.0, 3.6, 3.05))
+        emit_debris_field(r, mut stage.scene3d, t, 46u32, r.settings.breakup_seed ^ 0x1001u64)
+    } else if sample.t_ns < CUT2_NS {
+        // 2a. Close exterior hull impact.
+        let cam = camera_shot2a(t)
+        let close = camera_shot2a(t + sh_s)
+        stage.scene3d.begin_shutter(cam, close, trace_for(2u8, 0.0))
+        emit_stars(r, mut stage.scene3d)
+        emit_earth(r, mut stage.scene3d, v(1.5, -204.0, -243.0), 192.0, false)
+        emit_ship_intact(r, mut stage.scene3d, t, 0.0)
+        stage.scene3d.directional(r.field, v(-0.45, -0.62, -0.65).unit(), 0.8, v(4.0, 3.6, 3.05))
+        emit_debris_field(r, mut stage.scene3d, t, 22u32, r.settings.breakup_seed ^ 0x3001u64)
+        // The incoming impactor reaches the +Z hull at IMPACT_S.
+        let impact = t < IMPACT_S + 0.05
+        if impact {
+            let lead = IMPACT_S - t
+            let start = v(0.05, 0.0, 1.38)
+            let approach = v(2.4, 0.85, 7.6).unit()
+            let pos0 = start.add(approach.mul(lead * 14.5))
+            let vel = approach.mul(-14.5)
+            let pos1 = pos0.add(vel.mul(sh_s))
+            let ax = v(1.0, 0.4, 0.2)
+            s_moving(r, mut stage.scene3d, r.debris[0], debris_pose(pos0, ax, t * 4.3, 0.82), debris_pose(pos1, ax, (t + sh_s) * 4.3, 0.82), frame_material())
+        }
+        if t >= IMPACT_S {
+            let dens = r.settings.debris_density
+            let ship = ship_pose(t)
+            let midw = ship.compose(chunk_pose(r.chunks[2], t))
+            let breach = midw.point(v(0.0, 0.0, 1.42))
+            let outward = midw.vector(v(0.0, 0.0, 1.0)).unit()
+            let age = t - IMPACT_S
+            let nb = std.num.min<u32>((128.0 * dens).to_u32(), 260u32)
+            let burst = spark_burst(breach, outward, r.settings.breakup_seed + 0x2b01u64,
+                nb, age, 1.45, 3.0, 14.0, 0.86, v(0.0, -1.2, 0.0), sh_s, 0.038)
+            stage.scene3d.sphere_cloud(burst, bloodshot.Transform3D {}, spark_material())
+            let ns = std.num.min<u32>((96.0 * dens).to_u32(), 200u32)
+            let strm = spark_stream(breach, outward, r.settings.breakup_seed + 0x2b11u64,
+                ns, age, 1.0, 2.2, 7.8, 0.8, v(0.0, -1.8, 0.0), sh_s, 0.016, 0.045)
+            stage.scene3d.sphere_cloud(strm, bloodshot.Transform3D {}, spark_material())
+            if age > 0.015 && age < 2.45 {
+                let gas = bloodshot.Plume3D {
+                    seed: r.settings.breakup_seed + 0x2b21u64, resolution: 64u32, shutter_s: sh_s
+                    duration_s: 0.58, breakup: 0.38, velocity: outward.mul(2.15).add(v(0.2, 0.85, 0.0))
+                    radiance: v(30.0, 30.0, 30.0), soot: 2.4, turbulence: 0.86
+                    ..bloodshot.Plume3D.fire(breach.add(outward.mul(0.08)), 0.40, 2.6, age)
+                }
+                let ec = gas.embers(std.num.min<u32>((64.0 * dens).to_u32(), 150u32), 1.15, 0.040)
+                stage.scene3d.sphere_cloud(ec, bloodshot.Transform3D {}, ember_material())
+                stage.scene3d.plume(r.field, gas)
+            }
+            let flash = ramp_s(t, IMPACT_S, 0.05) * std.f32.exp(-std.f32.max(0.0, age) * 2.4)
+            if flash > 0.008 {
+                stage.scene3d.point_light(r.field, bloodshot.PointLight3D {
+                    position: breach.add(outward.mul(1.1)), intensity: v(55.0, 25.0, 7.0).mul(flash)
+                    softening2: 3.2, radius: 0.16
+                })
+            }
+        }
+    } else if sample.t_ns < CUT3_NS {
+        // 2b. Interior breach visibility.
+        let cam = camera_shot2b(t)
+        let close = camera_shot2b(t + sh_s)
+        stage.scene3d.begin_shutter(cam, close, trace_for(3u8, 0.0))
+        emit_interior(r, mut stage.scene3d, t, sh_s)
+    } else if sample.t_ns < CUT4_NS {
+        // 3. Fracture, secondary breakup & detonation.
+        let cam = camera_shot4(t)
+        let close = camera_shot4(t + sh_s)
+        let blast = ramp_s(t, BLAST_S - 0.1, 0.9)
+        stage.scene3d.begin_shutter(cam, close, trace_for(4u8, 0.15 * blast))
+        emit_stars(r, mut stage.scene3d)
+        emit_earth(r, mut stage.scene3d, v(6.0, -201.0, -240.0), 189.0, false)
+        emit_ship_intact(r, mut stage.scene3d, t, 0.2 * blast)
+        stage.scene3d.directional(r.field, v(-0.45, -0.62, -0.65).unit(), 0.8, v(4.0, 3.6, 3.05))
+        emit_debris_field(r, mut stage.scene3d, t, 20u32, r.settings.breakup_seed ^ 0x5001u64)
+        // Secondary blast debris thrown out from the core.
+        let dens = r.settings.debris_density
+        let n = std.num.min<u32>((54.0 * dens).to_u32(), 120u32)
+        for i in 0..n.to_u64() {
+            let k = r.settings.breakup_seed + i * 31u64 + 0x6001u64
+            let delay = hrange(k + 1u64, 0.0, 0.45)
+            let dt = t - (BLAST_S + delay)
+            if dt > 0.0 {
+                let dir = radial_dir(k + 2u64)
+                let speed = hrange(k + 3u64, 2.2, 7.5)
+                let p0 = v(hrange(k + 4u64, -1.4, 1.6), hrange(k + 5u64, -0.9, 0.9), hrange(k + 6u64, -0.9, 1.0))
+                    .add(dir.mul(speed * dt * (1.0 - 0.30 * clamp01(dt / 4.0))))
+                let vel = dir.mul(speed)
+                let p1 = p0.add(vel.mul(sh_s))
+                let axis = radial_dir(k + 7u64)
+                let spin = hrange(k + 8u64, 1.0, 4.2)
+                let sc = hrange(k + 9u64, 0.20, 0.78)
+                let mesh = r.debris[i % 7u64]
+                let mat = if (i % 5u64) == 0u64 { hot_hull_material((1.2 + 0.8 * blast) * r.settings.reentry_heat, r) } else { hull_material() }
+                s_moving(r, mut stage.scene3d, mesh, debris_pose(p0, axis, spin * dt, sc), debris_pose(p1, axis, spin * (dt + sh_s), sc), mat)
+            }
+        }
+        // Primary fireball, secondary vents, smoke pockets and embers.
+        let age = t - BLAST_S
+        if age > 0.015 {
+            let dens = r.settings.debris_density
+            let fire = bloodshot.Plume3D {
+                seed: r.settings.breakup_seed + 0x4d01u64, resolution: 84u32, shutter_s: sh_s
+                radiance: v(28.0, 28.0, 28.0), soot: 3.35, turbulence: 0.90, burst: 2.2
+                flame_temp_k: 3600.0, velocity: v(0.2, 2.05, 0.35)
+                ..bloodshot.Plume3D.fire(v(0.15, 0.2, 0.3), 1.25, 6.0, age)
+            }
+            let ec = fire.embers(std.num.min<u32>((150.0 * dens).to_u32(), 300u32), 1.9, 0.075)
+            stage.scene3d.sphere_cloud(ec, bloodshot.Transform3D {}, ember_material())
+            stage.scene3d.plume(r.field, fire)
+            if age > 0.35 {
+                let fire2 = bloodshot.Plume3D {
+                    seed: r.settings.breakup_seed + 0x4d11u64, resolution: 64u32, shutter_s: sh_s
+                    radiance: v(24.0, 24.0, 24.0), soot: 3.0, turbulence: 0.88, burst: 1.6
+                    flame_temp_k: 3450.0, velocity: v(-0.15, 1.85, 0.25)
+                    ..bloodshot.Plume3D.fire(v(-2.6, 0.35, 0.55), 0.80, 4.2, age - 0.35)
+                }
+                let ec2 = fire2.embers(std.num.min<u32>((72.0 * dens).to_u32(), 160u32), 1.5, 0.055)
+                stage.scene3d.sphere_cloud(ec2, bloodshot.Transform3D {}, ember_material())
+                stage.scene3d.plume(r.field, fire2)
+            }
+            let nb = std.num.min<u32>((190.0 * dens).to_u32(), 360u32)
+            let sb = spark_burst(v(0.15, 0.22, 0.3), v(0.25, 0.85, 0.45),
+                r.settings.breakup_seed + 0x4d21u64, nb, age, 2.2, 2.5, 13.5, 1.0,
+                v(0.0, -1.1, 0.0), sh_s, 0.060)
+            stage.scene3d.sphere_cloud(sb, bloodshot.Transform3D {}, spark_material())
+            let sb2 = spark_burst(v(-2.4, 0.4, 0.55), v(-0.3, 0.8, 0.4),
+                r.settings.breakup_seed + 0x4d31u64, nb, t - 19.05, 1.7, 2.0, 10.0, 1.0,
+                v(0.0, -1.0, 0.0), sh_s, 0.052)
+            stage.scene3d.sphere_cloud(sb2, bloodshot.Transform3D {}, spark_material())
+            let sb3 = spark_burst(v(2.2, 0.3, 0.35), v(0.45, 0.75, 0.3),
+                r.settings.breakup_seed + 0x4d41u64, nb, t - 20.35, 1.3, 2.0, 9.0, 1.0,
+                v(0.0, -1.0, 0.0), sh_s, 0.050)
+            stage.scene3d.sphere_cloud(sb3, bloodshot.Transform3D {}, spark_material())
+            for i in 0..5u64 {
+                let ff = i.to_f32()
+                let a = age - ff * 0.16
+                if a <= 0.02 { continue }
+                let dir = radial_dir(r.settings.breakup_seed + 0x4e00u64 + i * 9u64)
+                let c = v(0.2, 0.35, 0.4).add(dir.mul(0.55 + 0.38 * ff + a * (0.55 + 0.10 * ff)))
+                let grow = 0.72 + 0.62 * a
+                mist_puff(r, mut stage.scene3d, c, v(grow, grow * (0.72 + 0.06 * ff), grow * 0.86),
+                    dir.mul(0.5 + 0.10 * ff), v(0.45 + 0.14 * ff, 0.39 + 0.12 * ff, 0.34 + 0.10 * ff),
+                    v(0.060, 0.047, 0.038), a * 0.75 + ff, 0.82, r.settings.breakup_seed + 0x4f00u64 + i * 5u64, sh_s)
+            }
+        }
+        // Blast light and sustained fire glow.
+        let flash = ramp_s(t, BLAST_S, 0.12) * std.f32.exp(-std.f32.max(0.0, t - BLAST_S) * 1.1)
+        if flash > 0.01 {
+            s_point(r, mut stage.scene3d, bloodshot.PointLight3D {
+                position: v(0.2, 0.6, 0.6), intensity: v(120.0, 45.0, 11.0).mul(flash * r.settings.reentry_heat)
+                softening2: 8.0, radius: 0.8
+            })
+        }
+        let glow = ramp_s(t, BLAST_S, 0.22) * std.f32.exp(-std.f32.max(0.0, t - BLAST_S) * 0.30)
+        if glow > 0.01 {
+            s_point(r, mut stage.scene3d, bloodshot.PointLight3D {
+                position: v(0.2, 1.2, 0.9), intensity: v(34.0, 12.0, 3.1).mul(glow * r.settings.reentry_heat)
+                softening2: 6.2, radius: 0.7
+            })
+        }
+    } else {
+        // 4. Incandescent atmospheric reentry, burning and breakup.
+        let cam = camera_shot5(t)
+        let close = camera_shot5(t + sh_s)
+        let heat = r.settings.reentry_heat
+        let burn = 0.35 + 0.65 * smooth_step(22.5, 26.0, t)
+        stage.scene3d.begin_shutter(cam, close, trace_for(5u8, heat))
+        emit_stars(r, mut stage.scene3d)
+        emit_earth(r, mut stage.scene3d, v(3.0, -168.0, -174.0), 162.0, false)
+        // Whole wreck descends as a burning cluster.
+        let slide = v(-0.42 * (t - 22.5), -0.55 * (t - 22.5), 0.0)
+        let group = bloodshot.Transform3D.at(slide).rotated_about(v(0.0, 0.0, 1.0), 0.10 + 0.11 * (t - 22.5))
+        let ship = group.compose(ship_pose(t))
+        for c in r.chunks {
+            let pose = ship.compose(chunk_pose(c, t))
+            stage.scene3d.instance(c.mesh, pose, chunk_material(c, (0.55 + 0.45 * burn) * heat, r))
+        }
+        for sh in r.shards {
+            let dt = t - IMPACT_S
+            let out = sh.normal.mul(0.35 * dt + 1.8 * dt * dt)
+            let pose = bloodshot.Transform3D.at(sh.centroid.add(out)).rotated_about(sh.axis, sh.spin * dt)
+            stage.scene3d.instance(sh.mesh, ship.compose(chunk_pose(r.chunks[2], t)).compose(pose), hot_hull_material((0.7 + 0.5 * burn) * heat, r))
+        }
+        // Plasma / burning trail behind the falling wreck.
+        let dens = r.settings.debris_density
+        let path_dir = v(-0.42, -0.55, 0.0).unit()
+        let head = slide.add(v(0.55, 0.20, 0.0))
+        let trail_age = t - 22.25
+        if trail_age > 0.02 {
+            let gas = bloodshot.Plume3D {
+                seed: r.settings.breakup_seed + 0x7e01u64, resolution: 84u32, shutter_s: sh_s
+                radiance: v(42.0, 42.0, 42.0).mul(heat), soot: 2.0, turbulence: 0.90, burst: 0.6
+                flame_temp_k: 5900.0, expansion: 0.8, curl_detail: 1.5
+                velocity: v(4.0, 2.1, 0.05)
+                ..bloodshot.Plume3D.fire(slide.add(v(-0.45, -0.35, 0.0)), 0.95, 4.5, trail_age)
+            }
+            let ec = gas.embers(std.num.min<u32>((150.0 * dens).to_u32(), 300u32), 1.9, 0.065)
+            stage.scene3d.sphere_cloud(ec, bloodshot.Transform3D {}, ember_material())
+            stage.scene3d.plume(r.field, gas)
+        }
+        let nt = std.num.min<u32>((160.0 * dens).to_u32(), 300u32)
+        let trail = spark_trail(head, path_dir, r.settings.breakup_seed + 0x7e11u64, nt,
+            t - 22.3, 0.72, 13.5, 1.05, v(0.15, -0.10, 0.0), sh_s, 0.032, 0.098)
+        stage.scene3d.sphere_cloud(trail, bloodshot.Transform3D {}, spark_material())
+        let npl = std.num.min<u32>((58.0 * dens).to_u32(), 130u32)
+        let plasma = spark_trail(head, path_dir, r.settings.breakup_seed + 0x7e21u64, npl,
+            t - 22.3, 0.46, 21.0, 0.58, v(0.12, -0.08, 0.0), sh_s, 0.024, 0.070)
+        stage.scene3d.sphere_cloud(plasma, bloodshot.Transform3D {}, plasma_glow_material())
+        for i in 0..4u64 {
+            let ff = i.to_f32()
+            let c = head.sub(path_dir.mul(0.8 + ff * 1.35 + 0.10 * (t - 22.5)))
+            let grow = 0.55 + 0.10 * ff
+            mist_puff(r, mut stage.scene3d, c, v(grow * 1.15, grow * 0.88, grow),
+                path_dir.mul(-1.0), v(0.42 + 0.15 * ff, 0.24 + 0.08 * ff, 0.12 + 0.04 * ff),
+                v(0.92, 0.29, 0.065).mul(heat), (t - 22.5) * 0.8 + ff, 0.78,
+                r.settings.breakup_seed + 0x7f00u64 + i * 7u64, sh_s)
+        }
+        stage.scene3d.point_light(r.field, bloodshot.PointLight3D {
+            position: v(0.0, 0.4, 0.0), intensity: v(28.0 * burn * heat, 8.4 * burn * heat, 1.8 * burn * heat), softening2: 9.0, radius: 0.8
+        })
+        // Blazing fragments around the cluster.
+        let n = std.num.min<u32>((44.0 * dens).to_u32(), 110u32)
+        for i in 0..n.to_u64() {
+            let k = r.settings.breakup_seed + i * 29u64 + 0x8001u64
+            let dir = radial_dir(k + 1u64)
+            let r0 = hrange(k + 2u64, 3.0, 11.0)
+            let phase = hrange(k + 3u64, 0.0, std.f32.TAU)
+            let drift = v(std.f32.cos(phase + t * 0.18) * 0.25, hrange(k + 4u64, 0.8, 1.5), 0.0)
+            let pos0 = dir.mul(r0).add(drift)
+            let vel = v(hrange(k + 5u64, -0.5, 0.5), -0.35, hrange(k + 6u64, -0.4, 0.4))
+            let p1 = pos0.add(vel.mul(sh_s))
+            let axis = radial_dir(k + 7u64)
+            let spin = hrange(k + 8u64, 0.7, 2.8)
+            let sc = hrange(k + 9u64, 0.16, 0.66)
+            let mesh = r.debris[i % 7u64]
+            let mat = if (i % 4u64) == 0u64 {
+                hot_hull_material((1.4 + 1.2 * burn) * heat, r)
+            } else if (i % 4u64) == 1u64 { hull_material() } else if (i % 4u64) == 2u64 { frame_material() } else { hull_material() }
+            s_moving(r, mut stage.scene3d, mesh, debris_pose(pos0, axis, spin * t, sc), debris_pose(p1, axis, spin * (t + sh_s), sc), mat)
+        }
+        stage.scene3d.directional(r.field, v(-0.45, -0.62, -0.65).unit(), 0.8, v(3.3, 2.8, 2.2))
+    }
+}
+
+priv fn smooth_step(a: f32, b: f32, x: f32) -> f32 {
+    if b <= a { return if x >= b { 1.0 } else { 0.0 } }
+    let u = clamp01((x - a) / (b - a))
+    u * u * (3.0 - 2.0 * u)
+}
+
+priv fn s_moving(r: World, mut s: bloodshot.Scene3D, mesh: bloodshot.MeshId, a: bloodshot.Transform3D, b: bloodshot.Transform3D, mat: bloodshot.Material3D) {
+    s.moving_instance_trs(mesh, a, b, mat)
+}
+priv fn s_point(r: World, mut s: bloodshot.Scene3D, light: bloodshot.PointLight3D) {
+    s.point_light(r.field, light)
+}
+
+priv fn draw_overlay(r: World, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut view: ui.View<bloodshot.PreviewMsg>) {
+    let t = bloodshot.secs(sample.t_ns)
+    let W = 1280.0f32
+    let H = 720.0f32
+    // Subtle 2.04:1 letterbox bars, 24 px at 720p.
+    let bar = 24.0f32
+    let black = ui.Color.srgb(0u8, 0u8, 0u8, 1.0)
+    let _ = bloodshot.draw_panel_spec(mut view, "bar-top", ui.Rect.new(0.0, 0.0, W, bar), bloodshot.PanelSpec { fill: black })
+    let _ = bloodshot.draw_panel_spec(mut view, "bar-bottom", ui.Rect.new(0.0, H - bar, W, bar), bloodshot.PanelSpec { fill: black })
+
+    if t < 7.0 {
+        let a = ramp_s(t, 0.55, 0.8) * (1.0 - ramp_s(t, 4.9, 1.0))
+        let ink = ui.Color.srgb(228u8, 232u8, 236u8, a * 0.94)
+        bloodshot.draw_text_spec(mut view, mut stage, "title", "ORBITAL DECAY",
+            bloodshot.TextSpec { x: 64.0, y: 566.0, size_pt: 31.0, face: ui.FACE_SEMIBOLD, ink })
+        let sub = ui.Color.srgb(164u8, 178u8, 192u8, a * 0.86)
+        bloodshot.draw_text_spec(mut view, mut stage, "sub", "STRANDED HAULER  //  LOW EARTH ORBIT",
+            bloodshot.TextSpec { x: 66.0, y: 610.0, size_pt: 11.5, face: ui.FACE_MONO, ink: sub, loose: 0.5 })
+    }
+    if t >= 7.0 && t < 10.5 {
+        let a = ramp_s(t, 7.15, 0.45) * (1.0 - ramp_s(t, 9.8, 0.55))
+        let ink = ui.Color.srgb(230u8, 236u8, 240u8, a * 0.96)
+        let _ = bloodshot.draw_panel_spec(mut view, "hud1-bg", ui.Rect.new(42.0, 80.0, 430.0, 36.0),
+            bloodshot.PanelSpec { fill: ui.Color.srgb(4u8, 7u8, 10u8, a * 0.42) })
+        bloodshot.draw_text_spec(mut view, mut stage, "hud1", "HULL INTEGRITY  //  DEBRIS CONTACT",
+            bloodshot.TextSpec { x: 56.0, y: 91.0, size_pt: 12.0, face: ui.FACE_MONO, ink, loose: 0.4 })
+    }
+    if t >= 10.5 && t < 15.0 {
+        let a = ramp_s(t, 10.65, 0.4) * (1.0 - ramp_s(t, 14.45, 0.4))
+        let ink = ui.Color.srgb(236u8, 224u8, 212u8, a * 0.96)
+        let _ = bloodshot.draw_panel_spec(mut view, "hud2-bg", ui.Rect.new(42.0, 80.0, 300.0, 36.0),
+            bloodshot.PanelSpec { fill: ui.Color.srgb(4u8, 7u8, 10u8, a * 0.42) })
+        bloodshot.draw_text_spec(mut view, mut stage, "hud2", "DECK 03  //  BREACH",
+            bloodshot.TextSpec { x: 56.0, y: 91.0, size_pt: 12.0, face: ui.FACE_MONO, ink, loose: 0.4 })
+    }
+    if t >= 15.0 && t < 22.5 {
+        let a = ramp_s(t, 15.2, 0.5) * (1.0 - ramp_s(t, 21.8, 0.6))
+        let ink = ui.Color.srgb(236u8, 226u8, 214u8, a * 0.96)
+        let label = if t < BLAST_S { "STRUCTURAL FAILURE  //  DECOMPRESSION" } else { "DETONATION  //  SECONDARY BREAKUP" }
+        let _ = bloodshot.draw_panel_spec(mut view, "hud3-bg", ui.Rect.new(42.0, 80.0, 520.0, 36.0),
+            bloodshot.PanelSpec { fill: ui.Color.srgb(4u8, 7u8, 10u8, a * 0.42) })
+        bloodshot.draw_text_spec(mut view, mut stage, "hud3", label,
+            bloodshot.TextSpec { x: 56.0, y: 91.0, size_pt: 12.0, face: ui.FACE_MONO, ink, loose: 0.4 })
+    }
+    if t >= 22.5 {
+        let a = ramp_s(t, 22.8, 0.7) * (1.0 - ramp_s(t, 28.8, 0.8))
+        let ink = ui.Color.srgb(236u8, 224u8, 210u8, a * 0.96)
+        let _ = bloodshot.draw_panel_spec(mut view, "hud4-bg", ui.Rect.new(42.0, 80.0, 480.0, 36.0),
+            bloodshot.PanelSpec { fill: ui.Color.srgb(4u8, 7u8, 10u8, a * 0.42) })
+        bloodshot.draw_text_spec(mut view, mut stage, "hud4", "REENTRY CORRIDOR  //  THERMAL BREAKUP",
+            bloodshot.TextSpec { x: 56.0, y: 91.0, size_pt: 12.0, face: ui.FACE_MONO, ink, loose: 0.4 })
+    }
+    // Opening/closing fade to black.
+    let fade = std.f32.max(1.0 - ramp_s(t, 0.0, 0.55), ramp_s(t, 29.3, 0.7))
+    if fade > 0.001 {
+        let _ = bloodshot.draw_panel_spec(mut view, "fade", ui.Rect.new(0.0, 0.0, W, H),
+            bloodshot.PanelSpec { fill: ui.Color.srgb(0u8, 0u8, 0u8, fade) })
+    }
+}
+
+impl bloodshot.Painter for World {
+    fn draw(r: World, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        v.stack("frame", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            draw_shot(r, sample, mut stage)
+            let base = bloodshot.gpu.CinemaGrade.kodak_5219_35mm()
+            let grade = bloodshot.gpu.CinemaGrade {
+                grain: r.settings.grain_amount, grain_size_px: 1.7, grain_chroma: 0.34
+                anamorphic_stretch: 1.15, bloom_intensity: 0.022, halation_intensity: 0.04
+                gate_weave_px: 0.12, exposure_flicker: 0.003, ..base.clone()
+            }.with_grain_frame(sample.frame, 0)
+            stage.set_cinema_grade(grade)
+            draw_overlay(r, sample, mut stage, mut v)
+        }
+    }
+}
+
+// ── Audio ───────────────────────────────────────────────────────────────────────────────────────
+priv fn s_ns(s: f64) -> u64 { (s * 1_000_000_000.0 + 0.5).to_u64() }
+
+priv fn build_audio(path: str, settings: Settings) needs { std.sys.Fs } fails { bloodshot.Error } {
+    let tr = audio.sfx.Track.new(DURATION_NS, 48000u32)
+    // Continuous sub-bass hull stress built from overlapping long laps, each with its own soft edge.
+    tr.glide_tone(bloodshot.ms(0), 8200.0, 50.0, 43.0, -0.15, 0.15, 0.34)
+    tr.glide_tone(bloodshot.ms(7600), 8200.0, 43.0, 37.0, 0.15, -0.12, 0.34)
+    tr.glide_tone(bloodshot.ms(15100), 8000.0, 38.0, 31.0, -0.10, 0.12, 0.38)
+    tr.glide_tone(bloodshot.ms(22400), 7400.0, 34.0, 27.0, 0.12, -0.10, 0.40)
+    // Low structural groans.
+    tr.glide_tone(bloodshot.ms(1200), 1700.0, 54.0, 31.0, -0.4, 0.2, 0.42)
+    tr.glide_tone(bloodshot.ms(3900), 1500.0, 46.0, 29.0, 0.35, -0.25, 0.34)
+    tr.glide_tone(bloodshot.ms(12100), 1900.0, 58.0, 33.0, -0.2, 0.2, 0.36)
+    tr.glide_tone(bloodshot.ms(16100), 1700.0, 51.0, 27.0, 0.3, -0.3, 0.52)
+    tr.add_cinema_impact(IMPACT_S.to_f64(), 1.0, -2.0)
+    tr.strike(bloodshot.ms(8800), audio.sfx.ModalMaterial.Metal, 184.0, 880.0, 0.72, 0.05, 0.62)
+    tr.strike(bloodshot.ms(8845), audio.sfx.ModalMaterial.Metal, 427.0, 520.0, 0.8, -0.22, 0.36)
+    tr.strike(bloodshot.ms(8910), audio.sfx.ModalMaterial.Metal, 788.0, 420.0, 0.88, 0.28, 0.24)
+    tr.sub_lock(bloodshot.ms(8800), 78.0, 36.0, 560.0, 0.74)
+    tr.sweep(bloodshot.ms(7450), 1200.0, 180.0, 2200.0, 0.85, -0.65, 0.65, 0.32)
+    tr.friction(bloodshot.ms(10300), 4100.0, 140.0, 1200.0, -0.4, 0.45, 0.28)
+    tr.glide_tone(bloodshot.ms(11120), 900.0, 760.0, 3900.0, -0.45, 0.4, 0.16)
+    tr.strike(bloodshot.ms(11130), audio.sfx.ModalMaterial.Metal, 1210.0, 280.0, 0.9, 0.15, 0.22)
+    tr.strike(bloodshot.ms(13350), audio.sfx.ModalMaterial.Metal, 942.0, 340.0, 0.95, -0.1, 0.3)
+    tr.sub_lock(bloodshot.ms(11350), 88.0, 32.0, 720.0, 0.55)
+    // Breakup riser and detonation.
+    tr.add_anticipation_riser(BLAST_S.to_f64(), 2.2, -10.0)
+    tr.add_cinema_impact(BLAST_S.to_f64(), 0.82, -0.8)
+    tr.strike(bloodshot.ms(17400), audio.sfx.ModalMaterial.Metal, 96.0, 1300.0, 0.58, -0.15, 0.8)
+    tr.strike(bloodshot.ms(17510), audio.sfx.ModalMaterial.Metal, 232.0, 900.0, 0.72, 0.25, 0.5)
+    tr.sub_lock(bloodshot.ms(17400), 62.0, 24.0, 1400.0, 0.95)
+    tr.add_cinema_impact(19.05, 1.28, -6.5)
+    tr.add_cinema_impact(20.35, 1.55, -9.0)
+    tr.glide_tone(bloodshot.ms(15400), 2400.0, 74.0, 28.0, -0.3, 0.2, 0.42)
+    // Reentry roar: filtered low-mid airflow and high hiss.
+    tr.sweep(bloodshot.ms(22500), 7500.0, 90.0, 430.0, 0.62, -0.55, 0.45, 0.62)
+    tr.sweep(bloodshot.ms(22850), 6900.0, 520.0, 1450.0, 0.78, 0.5, -0.4, 0.24)
+    tr.sweep(bloodshot.ms(23500), 6200.0, 1400.0, 2600.0, 0.9, -0.35, 0.35, 0.11)
+    tr.glide_tone(bloodshot.ms(22300), 7600.0, 48.0, 34.0, 0.1, -0.25, 0.38)
+    // Crackling fire and tumbling fragments.
+    for i in 0..84u64 {
+        let k = settings.breakup_seed + i * 17u64 + 0x9001u64
+        let start_s = 17.55 + hash01(k).to_f64() * 12.1
+        let at = s_ns(start_s)
+        let pan = hs(k + 1u64)
+        let level = 0.045f64 + 0.12 * hash01(k + 2u64).to_f64()
+        tr.brush(at, 22.0 + 90.0 * hash01(k + 3u64).to_f64(), 780.0 + 3600.0 * hash01(k + 4u64).to_f64(), pan, level)
+        if (i % 9u64) == 0u64 {
+            tr.strike(at, audio.sfx.ModalMaterial.Metal, 160.0 + 600.0 * hash01(k + 5u64).to_f64(), 200.0, 0.72, pan, 0.12)
+        }
+    }
+    for i in 0..22u64 {
+        let k = settings.breakup_seed + i * 11u64 + 0xa001u64
+        let at = s_ns(18.1 + hash01(k).to_f64() * 10.8)
+        let pan = hs(k + 1u64)
+        tr.strike(at, audio.sfx.ModalMaterial.Metal, 92.0 + 320.0 * hash01(k + 2u64).to_f64(), 520.0, 0.62, pan, 0.15)
+    }
+    tr.add_cinema_impact(27.16, 1.15, -5.5)
+    tr.sub_lock(bloodshot.ms(27160), 69.0, 29.0, 1050.0, 0.78)
+    tr.add_room_tone(-60.0)
+    let mastered = tr.master_clean(-16.5, -1.6)
+    bloodshot.write_wav_i16(path, mastered)?
+}
+
+// ── Scene assembly / CLI ────────────────────────────────────────────────────────────────────────
+priv fn default_settings() -> Settings {
+    Settings {
+        debris_density: DEF_DENSITY.to_f32()
+        grain_amount: DEF_GRAIN.to_f32()
+        reentry_heat: DEF_HEAT.to_f32()
+        breakup_seed: DEF_SEED.to_u64()
+    }
+}
+
+priv fn film(settings: Settings) -> bloodshot.Scene<World> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let world = build_world(settings, mut g)?
+    let wav = "target/orbital_decay.wav"
+    build_audio(wav, settings)?
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Drift")
+    seq.seek(bloodshot.ms(7000))
+    let _ = seq.beat("Hull Breach")
+    seq.seek(bloodshot.ms(10500))
+    let _ = seq.beat("Deck Breach")
+    seq.seek(bloodshot.ms(15000))
+    let _ = seq.beat("Breakup")
+    seq.seek(bloodshot.ms(22500))
+    let _ = seq.beat("Reentry")
+    seq.seek(bloodshot.ms(30000))
+    let spec = bloodshot.CanvasSpec {
+        width_px: bloodshot.EvenPx(1280u32), height_px: bloodshot.EvenPx(720u32)
+        fps: bloodshot.Fps(24u32), scale: bloodshot.BackingScale.OneX
+        shutter_samples: bloodshot.SubSamples(1u8), shutter_deg: bloodshot.ShutterDeg(180u16)
+        deep: true, ..bloodshot.CanvasSpec.hd1080p60()
+    }
+    bloodshot.Scene<World> {
+        title: "Orbital Decay", duration_ns: DURATION_NS, rig: world, geometry: move g
+        spec, tl: seq.compile_timeline()?, audio: [bloodshot.AudioClip.single(wav)]
+        cuts: [CUT1_NS, CUT2_NS, CUT3_NS, CUT4_NS]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let settings = controls(mut params)?
+        match params.finish()? {
+            .Some(opts) => {
+                let scene = film(settings)?
+                bloodshot.run_scene_cli(scene, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("Orbital Decay: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}

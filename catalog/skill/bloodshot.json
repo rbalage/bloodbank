@@ -21,7 +21,7 @@
     "repo": "https://github.com/anomalyco/bloodshot",
     "path": "skills/bloodshot/SKILL.md"
   },
-  "install": "git clone --depth 1 https://github.com/anomalyco/bloodshot",
+  "install": "#/item/skill/bloodshot",
   "look": "crimson_halation",
   "status": "published",
   "created_at": "2026-12-26T14:47:53-08:00",
