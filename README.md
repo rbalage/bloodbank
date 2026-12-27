@@ -27,7 +27,8 @@ A listing's file path is its id: `catalog/film/celadon.json` ↔ `film/celadon`.
 | `version`, `license` | e.g. `0.1.1`, `MIT` |
 | `tags[]` | up to 6 lowercase tags |
 | `source: {repo, path}` | where the code lives (optional) |
-| `install` | how a visitor gets it: a shell one-liner that works outside the repo (`git clone … && ./scripts/bloodshot setup && … render celadon`, `blood pkg add audio`), a copyable code snippet (`stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())`), or an `https://` link (guides → GitHub `dev` branch) |
+| `install` | how a visitor gets it: a shell one-liner that works outside the repo (`git clone … && ./scripts/bloodshot setup && … render celadon`, `blood pkg add audio --caps Fs`), a copyable code snippet (`stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())`), or an `https://` link (guides → GitHub `dev` branch). Package commands carry the authority flags Blood asks for (`--caps Fs`, `--allow-ffi --allow-callback blood_ui_live_relayout_cb`) |
+| `requires[]` | optional — listing ids this listing depends on (`"package/noise"`). `blood pkg add` resolves transitive deps itself, and the film one-liner clones Bloodshot with its engine packages (abi, ui, audio, timeline, materials, motion), so `requires` is shown on the product page as “Requires / Also pulled in / Used by” rather than as extra steps |
 | `look` | poster palette when there is no image: `apple_dark`, `crimson_halation`, `crimson_cinema`, `editorial_print`, `neon_dark`, `studio_neutral` |
 | `image` | optional preview: `/previews/<file>` from this repo, or an absolute URL |
 
