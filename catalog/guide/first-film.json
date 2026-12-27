@@ -21,7 +21,7 @@
     "repo": "https://github.com/anomalyco/bloodshot",
     "path": "skills/bloodshot/references/first-film.md"
   },
-  "install": "#/item/guide/first-film",
+  "install": "/item/guide/first-film",
   "look": "editorial_print",
   "status": "published",
   "created_at": "2026-12-26T10:41:33-08:00",

@@ -21,7 +21,7 @@
     "repo": "https://github.com/anomalyco/bloodshot",
     "path": "skills/bloodshot/references/camera.md"
   },
-  "install": "#/item/guide/camera",
+  "install": "/item/guide/camera",
   "look": "apple_dark",
   "status": "published",
   "created_at": "2026-12-26T14:47:53-08:00",
