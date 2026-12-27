@@ -1,0 +1,39 @@
+{
+  "id": "film/bloodbank-showcase",
+  "type": "film",
+  "name": "The Red Shelf",
+  "summary": "The BloodBank showcase film: 65 s, 1080p60, 140 BPM — a CRT boot, the shelf, the real UI, the CLI, the guides, the publish form, rendered from one .blood file.",
+  "description": "BloodBank's own launch film, written in Bloodshot: 38 bars at 140 BPM, doom/industrial techno score, ASCII wordmark, blood-matrix rain, pixel/CRT crunch, lightning and shockwaves over the real BloodBank UI. Watch the 720p cut: https://github.com/rbalage/bloodbank/blob/main/files/film/bloodbank-showcase-720p.mp4 — the source is `bloodbank_showcase.blood` (61 KB), rendered with `--no-verify --crf 23`.",
+  "author": {
+    "handle": "rbalage",
+    "name": "rbalage"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "showcase",
+    "motion",
+    "ui",
+    "sound",
+    "1080p60"
+  ],
+  "source": {
+    "repo": "https://github.com/rbalage/bloodbank",
+    "path": "files/film/bloodbank-showcase.blood"
+  },
+  "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot; cd bloodshot && curl -fsSL https://raw.githubusercontent.com/rbalage/bloodbank/main/files/film/bloodbank-showcase.blood -o src/examples/flagship/bloodbank_showcase.blood && ./scripts/bloodshot setup && ./scripts/bloodshot render bloodbank_showcase --no-verify",
+  "look": "crimson_cinema",
+  "image": "/previews/film-bloodbank-showcase.jpg",
+  "status": "published",
+  "created_at": "2026-12-27T20:00:00Z",
+  "updated_at": "2026-12-27T20:00:00Z",
+  "requires": [
+    "package/abi",
+    "package/ui",
+    "package/audio",
+    "package/timeline",
+    "package/materials",
+    "package/motion"
+  ]
+}
