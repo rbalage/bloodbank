@@ -5,6 +5,8 @@
 //   bloodbank info <type/slug> [--json]
 //   bloodbank get <type/slug> [--dry-run] [--yes]     fetch the listing, run its Get-it command, report the install
 //   bloodbank export <type/slug> [--out file.json]    print the listing as a catalog/<type>/<slug>.json file
+//   bloodbank publish [path] [--type T] [--name N] [--summary S] [--tags a,b] [--install C] [--image F] [--author H] [--repo URL] [--path P] [--dry-run]
+//                                                     build a listing from a local folder and submit it (live with a publish key, pending without)
 //   bloodbank pr <file.json> [--dry-run]              validate a catalog file and open a PR against the library repo
 //   bloodbank stats
 //
@@ -13,8 +15,8 @@
 import { createHash } from 'node:crypto'
 import { hostname, userInfo, platform, release } from 'node:os'
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 // The full catalog validator lives in the app repo; the standalone copy in the public
 // library repo (cli/bloodbank.mjs) runs without it and falls back to a minimal check.
@@ -61,6 +63,7 @@ Usage:
   bloodbank info <type/slug> [--json]
   bloodbank get <type/slug> [--dry-run] [--yes]
   bloodbank export <type/slug> [--out file.json]
+  bloodbank publish [path] [--type T] [--name N] [--summary S] [--tags a,b] [--install C] [--image F] [--author H] [--repo URL] [--path P] [--dry-run]
   bloodbank pr <file.json> [--dry-run]   validate a catalog file and open a PR against rbalage/bloodbank
   bloodbank stats
 
@@ -77,6 +80,7 @@ Examples:
   bloodbank info guide/lighting
   bloodbank get film/celadon
   bloodbank export film/orbital-decay --out catalog/film/orbital-decay.json
+  bloodbank publish . --author your-handle
   bloodbank pr catalog/film/my-film.json
 `
 
@@ -85,13 +89,14 @@ const bold = (s) => (tty ? `\x1b[1m${s}\x1b[0m` : String(s))
 const dim = (s) => (tty ? `\x1b[2m${s}\x1b[0m` : String(s))
 const red = (s) => (tty ? `\x1b[31m${s}\x1b[0m` : String(s))
 
-async function api(path, { method = 'GET', body } = {}) {
+async function api(path, { method = 'GET', body, headers: extraHeaders = {} } = {}) {
   const res = await fetch(`${base}${path}`, {
     method,
     headers: {
       'user-agent': UA,
       accept: 'application/json',
       ...(body ? { 'content-type': 'application/json' } : {}),
+      ...extraHeaders,
     },
     body: body ? JSON.stringify(body) : undefined,
   })
@@ -239,6 +244,200 @@ function basicCatalogCheck(entry) {
   return errors
 }
 
+
+function gitConfig(key) {
+  const res = spawnSync('git', ['config', '--get', key], { encoding: 'utf8' })
+  return res.status === 0 ? String(res.stdout || '').trim() : ''
+}
+
+function readKeyFile() {
+  try {
+    return readFileSync(path.join(homedir(), '.bloodbank', 'key'), 'utf8').trim()
+  } catch {
+    return ''
+  }
+}
+
+function saveOwned(id, token) {
+  try {
+    const dir = path.join(homedir(), '.bloodbank')
+    mkdirSync(dir, { recursive: true })
+    const file = path.join(dir, 'owned.json')
+    let map = {}
+    try {
+      map = JSON.parse(readFileSync(file, 'utf8'))
+    } catch {
+      map = {}
+    }
+    map[id] = token
+    writeFileSync(file, JSON.stringify(map, null, 2) + '\n')
+  } catch {
+    /* saving the token is a convenience, not a requirement */
+  }
+}
+
+function rawUrl(repo, filePath) {
+  const m = /^https?:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?(?:\/blob\/([^/]+))?\/?$/.exec(String(repo || '').trim())
+  if (!m || !filePath) return ''
+  const [, owner, name, branch] = m
+  return `https://raw.githubusercontent.com/${owner}/${name}/${branch || 'HEAD'}/${String(filePath).replace(/^\/+/, '')}`
+}
+
+async function cmdPublish() {
+  const dir = rest[0] || '.'
+  const abs = path.resolve(dir)
+  if (!existsSync(abs)) fail(`no such path: ${dir}`)
+  const isDir = statSync(abs).isDirectory()
+  const baseName = isDir ? path.basename(abs) : path.basename(abs, path.extname(abs))
+  const files = isDir ? readdirSync(abs) : [path.basename(abs)]
+  const has = (re) => files.some((f) => re.test(f))
+  const read = (name) => {
+    try {
+      return readFileSync(path.join(abs, name), 'utf8')
+    } catch {
+      return ''
+    }
+  }
+
+  let type = String(flags.type || '').toLowerCase()
+  if (!type) {
+    if (has(/^package\.blood$/)) type = 'package'
+    else if (has(/^SKILL\.md$/i)) type = 'skill'
+    else if (has(/\.blood$/)) type = 'film'
+    else if (has(/\.md$/i)) type = 'guide'
+    else type = 'film'
+  }
+  if (!['film', 'package', 'skill', 'preset', 'guide'].includes(type)) fail(`unknown --type ${type}`)
+
+  const readmeName = files.find((f) => /^readme\.md$/i.test(f))
+  const readme = readmeName ? read(readmeName) : ''
+  const readmeBody = readme.replace(/^#\s+.*$/m, '').trim()
+  const firstPara = (readmeBody.split(/\n\s*\n/).find((p) => p.trim() && !p.trim().startsWith('#')) || '').replace(/\s+/g, ' ').trim()
+
+  const pkgName = type === 'package' ? (read('package.blood').match(/name:\s*"([^"]+)"/) || [])[1] : ''
+  const name = String(
+    flags.name || pkgName || baseName.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  ).slice(0, 72)
+  const summary = String(flags.summary || firstPara || `${name} — a ${type} for Bloodshot.`).slice(0, 200)
+  const description = String(flags.description || readmeBody || summary).slice(0, 4000)
+  const tags = String(flags.tags || '')
+    .split(',')
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean)
+    .slice(0, 6)
+  const author = String(flags.author || process.env.BLOODBANK_AUTHOR || gitConfig('github.user') || gitConfig('user.name') || '')
+    .replace(/^@/, '')
+    .trim()
+  if (!author) fail('pass --author <handle> (or set BLOODBANK_AUTHOR)')
+  const look = String(flags.look || 'apple_dark')
+  const repo = String(flags.repo || '')
+  const repoPath = String(flags.path || '')
+  const version = String(flags.version || '0.1.0')
+  const license = String(flags.license || 'MIT')
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'item'
+
+  let install = String(flags.install || '')
+  if (!install) {
+    if (type === 'package') install = `blood pkg add ${slug}`
+    else if (type === 'guide' || type === 'skill') install = `/item/${type}/${slug}`
+    else if (type === 'preset') install = `stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.${look}())`
+    else {
+      const bloodFile = files.find((f) => /\.blood$/.test(f))
+      const raw = rawUrl(repo, repoPath || bloodFile || '')
+      if (!raw) fail('a film needs --install "<command>" or --repo <github url> + --path <file.blood> (the .blood source must be reachable)')
+      const short = slug.replace(/-/g, '_')
+      install = `[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot.git; cd bloodshot && curl -fsSL ${raw} -o src/examples/flagship/${short}.blood && ./scripts/bloodshot setup && ./scripts/bloodshot render ${short}`
+      if (install.length > 360) fail(`the generated install line is ${install.length} chars (max 360) — pass a shorter --install`)
+    }
+  }
+
+  let image = String(flags.image || '')
+  if (!image && isDir) {
+    const cand = files.find((f) => /^(poster|preview|screenshot|cover)\.(jpe?g|png|webp)$/i.test(f))
+    if (cand) image = path.join(abs, cand)
+  }
+  if (image && !/^https?:\/\//.test(image) && !image.startsWith('/previews/') && !image.startsWith('/api/images/')) {
+    const imgPath = path.resolve(image)
+    if (!existsSync(imgPath)) fail(`no such image: ${image}`)
+    const ext = path.extname(imgPath).toLowerCase()
+    const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg'
+    const data = readFileSync(imgPath)
+    if (data.length > 1_600_000) fail(`image is ${(data.length / 1e6).toFixed(1)} MB — max 1.6 MB`)
+    if (flags.dryRun) {
+      image = `<upload ${path.basename(imgPath)} (${(data.length / 1024).toFixed(0)} KB)>`
+    } else {
+      const up = await api('/api/images', { method: 'POST', body: { dataUrl: `data:${mime};base64,${data.toString('base64')}` } })
+      image = up.url
+      console.log(dim(`uploaded preview → ${image}`))
+    }
+  }
+
+  const payload = {
+    name,
+    type,
+    author,
+    version,
+    summary,
+    description,
+    tags: tags.join(', '),
+    license,
+    repo,
+    path: repoPath,
+    install,
+    look,
+    image,
+    via: 'cli',
+  }
+  if (flags.dryRun) {
+    console.log(JSON.stringify(payload, null, 2))
+    console.log(dim('dry-run: nothing was uploaded or submitted'))
+    return
+  }
+
+  const key = String(flags.key || process.env.BLOODBANK_KEY || readKeyFile() || '')
+  let res
+  try {
+    res = await api('/api/items', {
+      method: 'POST',
+      body: payload,
+      headers: { 'x-bloodbank-client': 'cli', ...(key ? { 'x-bloodbank-key': key } : {}) },
+    })
+  } catch (err) {
+    if (err.status === 409) {
+      console.log(`Already on the shelf: ${base}/item/${err.data.existing}`)
+      return
+    }
+    if (err.status === 422 && err.data?.errors) {
+      console.error(red('The listing was rejected:'))
+      for (const [field, msg] of Object.entries(err.data.errors)) console.error(`  - ${field}: ${msg}`)
+      process.exit(1)
+    }
+    throw err
+  }
+  const item = res.item
+  // guide/skill install lines point at the page; fix the slug if the server had to dedupe it
+  if ((type === 'guide' || type === 'skill') && !flags.install && item.id !== `${type}/${slug}`) {
+    try {
+      await api(`/api/items/${encodeURIComponent(item.id)}`, {
+        method: 'PATCH',
+        body: { install: `/item/${item.id}` },
+        headers: { authorization: `Bearer ${res.ownerToken}` },
+      })
+    } catch {
+      /* the listing exists; the install line is cosmetic */
+    }
+  }
+  saveOwned(item.id, res.ownerToken)
+  console.log(`${bold(item.name)} → ${base}/item/${item.id}`)
+  if (res.pending) {
+    console.log('Queued for review (pending) — it goes live once the owner approves it.')
+    console.log(dim('Pass a publish key (BLOODBANK_KEY or ~/.bloodbank/key) to publish instantly.'))
+  } else {
+    console.log('Live.')
+  }
+  console.log(dim(`Owner token (edit/delete, saved to ~/.bloodbank/owned.json): ${res.ownerToken}`))
+}
+
 async function cmdPr() {
   const file = rest[0]
   if (!file) fail('usage: bloodbank pr <file.json> [--dry-run]')
@@ -328,6 +527,7 @@ async function main() {
     if (command === 'info') return await cmdInfo()
     if (command === 'get') return await cmdGet()
     if (command === 'export') return await cmdExport()
+    if (command === 'publish') return await cmdPublish()
     if (command === 'pr') return await cmdPr()
     if (command === 'stats') return await cmdStats()
     fail(`unknown command “${command}” — try: bloodbank --help`)
