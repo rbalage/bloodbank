@@ -1,0 +1,1072 @@
+/// BloodBank // The Red Shelf. A doom-techno broadcast for the Bloodshot community shelf.
+/// 1920x1080 @ 60 fps, 140 BPM, 38 bars. Dark blood, CRT pixel/ASCII, matrix rain, real BloodBank UI.
+/// No counts, no statistics: the shelf, the search, the films, the looks, the guides, the one-line install, publish.
+namespace bloodshot.bloodbank_showcase
+
+// ── Timing ──────────────────────────────────────────────────────────────────────────────────────
+priv const W: f32 = 960.0
+priv const H: f32 = 540.0
+priv const BPM: f64 = 140.0
+// 38 bars = 152 beats @ 140 BPM = 65.142857 s
+priv const DURATION_NS: u64 = 65_142_857_143u64
+priv const FONT_DISPLAY: u8 = 16u8
+priv const FONT_MONO: u8 = 17u8
+priv const FONT_LABEL: u8 = 18u8
+
+// Scene downbeats (in bars)
+priv const B_SHELF: u64 = 4u64
+priv const B_BROWSE: u64 = 8u64
+priv const B_FILMS: u64 = 12u64
+priv const B_STACK: u64 = 18u64
+priv const B_GET: u64 = 22u64
+priv const B_GUIDES: u64 = 26u64
+priv const B_PUBLISH: u64 = 30u64
+priv const B_FINALE: u64 = 34u64
+priv const B_END: u64 = 38u64
+
+priv fn grid() -> bloodshot.BeatGrid { bloodshot.BeatGrid.new(BPM) }
+priv fn bar_ns(bar: u64) -> u64 { grid().beat_ns(bar * 4u64) }
+priv fn bar_s(bar: u64) -> f32 { bloodshot.secs(bar_ns(bar)) }
+priv fn beat_ns(n: u64) -> u64 { grid().beat_ns(n) }
+priv fn beat_s(n: u64) -> f32 { bloodshot.secs(beat_ns(n)) }
+
+// ── Palette ─────────────────────────────────────────────────────────────────────────────────────
+priv const GROUND: ui.Color = ui.Color.srgb(10u8, 10u8, 12u8, 1.0)
+priv const INK: ui.Color = ui.Color.srgb(244u8, 241u8, 234u8, 1.0)
+priv const RED: ui.Color = ui.Color.srgb(224u8, 32u8, 30u8, 1.0)
+priv const ACCENT: ui.Color = ui.Color.srgb(232u8, 96u8, 91u8, 1.0)
+priv const HOT: ui.Color = ui.Color.srgb(251u8, 152u8, 144u8, 1.0)
+priv const WINE: ui.Color = ui.Color.srgb(90u8, 18u8, 24u8, 1.0)
+priv const DIM: ui.Color = ui.Color.srgb(132u8, 122u8, 118u8, 1.0)
+priv const BLACK: ui.Color = ui.Color.srgb(0u8, 0u8, 0u8, 1.0)
+priv const PAPER: ui.Color = ui.Color.srgb(228u8, 224u8, 213u8, 1.0)
+priv const PAPER_INK: ui.Color = ui.Color.srgb(20u8, 20u8, 22u8, 1.0)
+
+priv fn clamp01(x: f32) -> f32 { ui.clamp01(x) }
+priv fn fade(c: ui.Color, a: f32) -> ui.Color {
+    ui.Color { r: c.r, g: c.g, b: c.b, a: c.a * clamp01(a) }
+}
+priv fn ramp_s(t: f32, start: f32, dur: f32) -> f32 {
+    if dur <= 0.0 { return if t >= start { 1.0 } else { 0.0 } }
+    clamp01((t - start) / dur)
+}
+priv fn ease_out(u: f32) -> f32 {
+    let x = clamp01(u)
+    1.0 - (1.0 - x) * (1.0 - x)
+}
+priv fn ease_in(u: f32) -> f32 {
+    let x = clamp01(u)
+    x * x
+}
+priv fn smoother(u: f32) -> f32 {
+    let x = clamp01(u)
+    x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+}
+priv fn pulse(t: f32, sharp: f32) -> f32 { grid().pulse(t.to_f64(), sharp) }
+priv fn typed(s: str, t: f32, start: f32, cps: f32) -> str {
+    let u = clamp01((t - start) * cps / std.f32.max(1.0, s.len.to_f32()))
+    let n = (u * s.len.to_f32()).to_u64()
+    if n <= 0u64 { return "" }
+    let m = if n >= s.len { s.len } else { s.floor_char_boundary(n) }
+    s[0..m]
+}
+priv fn blink(t: f32, hz: f32) -> bool {
+    let k = std.f32.floor(t * hz).to_i64()
+    (k % 2i64) == 0i64
+}
+priv fn flash_a(t: f32, t0: f32) -> f32 {
+    ramp_s(t, t0, 0.05) * (1.0 - ramp_s(t, t0 + 0.05, 0.5))
+}
+
+// ── Text / panel helpers ────────────────────────────────────────────────────────────────────────
+priv fn txt(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, s: str,
+    x: f32, y: f32, size: f32, face: u8, ink: ui.Color) {
+    bloodshot.draw_text_spec(mut v, mut stage, key, s,
+        bloodshot.TextSpec { x, y, size_pt: size, face, ink })
+}
+priv fn txt_loose(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, s: str,
+    x: f32, y: f32, size: f32, face: u8, ink: ui.Color, loose: f32) {
+    bloodshot.draw_text_spec(mut v, mut stage, key, s,
+        bloodshot.TextSpec { x, y, size_pt: size, face, ink, loose })
+}
+priv fn box(mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w: f32, h: f32,
+    fill: ui.Color, border: ui.Color, bw: f32) {
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(x, y, w, h),
+        bloodshot.PanelSpec { fill, border, border_w: bw })
+}
+priv fn display(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, s: str,
+    x: f32, y: f32, size: f32, ink: ui.Color, tracking: f32) {
+    let st = bloodshot.TypeStyle.new(size, FONT_DISPLAY, ink).tracking(tracking)
+    stage.type_line(mut v, key, s, x, y, st)
+}
+priv fn display_w(s: str, size: f32, tracking: f32) -> f32 {
+    bloodshot.TypeStyle.new(size, FONT_DISPLAY, INK).tracking(tracking).width(s)
+}
+priv fn fit_size(s: str, max_w: f32, max_size: f32) -> f32 {
+    let unit = bloodshot.TypeStyle.new(1.0, FONT_DISPLAY, INK).tracking(-0.02).width(s)
+    if unit <= 0.0001 { return max_size }
+    std.f32.min(max_size, max_w / unit)
+}
+priv fn display_center(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, s: str,
+    y: f32, size: f32, ink: ui.Color, tracking: f32) {
+    let w = display_w(s, size, tracking)
+    display(mut v, mut stage, key, s, (W - w) * 0.5, y, size, ink, tracking)
+}
+priv fn kicker_pair(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str,
+    left: str, right: str, right_x: f32) {
+    txt(mut v, mut stage, "kL$key", left, 56.0, 48.0, 11.0, FONT_MONO, fade(RED, 0.95))
+    txt(mut v, mut stage, "kR$key", right, right_x, 48.0, 11.0, FONT_MONO, fade(INK, 0.65))
+    box(mut v, "kRule$key", 56.0, 68.0, 848.0, 1.0, fade(RED, 0.55), ui.Color.clear(), 0.0)
+}
+
+priv fn ascii_logo() -> [str; 5] {
+    [
+        "####  #      ###   ###  ####  ####   ###  #   # #   #",
+        "#   # #     #   # #   # #   # #   # #   # ##  # #  # ",
+        "####  #     #   # #   # #   # ####  ##### # # # ###  ",
+        "#   # #     #   # #   # #   # #   # #   # #  ## #  # ",
+        "####  #####  ###   ###  ####  #   # #   # #   # #   #"
+    ]
+}
+priv fn ascii_drop() -> [str; 6] {
+    [
+        "       .-.",
+        "      /   \\",
+        "     |  @  |",
+        "     | @@@ |",
+        "      \\ @ /",
+        "       '-'"
+    ]
+}
+
+// ── Audio: 140 BPM doom / industrial techno, 38 bars ────────────────────────────────────────────
+priv fn build_audio(path: str) needs { std.sys.Fs } fails { bloodshot.Error } {
+    let groove = audio.Groove.straight(BPM).with_humanize_ms(0.0).with_seed(29u64)
+    let key = audio.Key.d_phrygian()
+    let sc = audio.Score.new(groove, key, DURATION_NS)
+    sc.space(3.4, 26.0, 0.58, 1.12)
+    sc.mono_below(120.0)
+    sc.sidechain_pump_db(-7.0)
+    sc.master_target(-15.0, -1.6)
+    sc.grit_fx(audio.GritSpec {})
+
+    let kit = audio.Rack.braun_kit().grit(0.58).punch(0.95).room(0.34).bright(0.46)
+    let clap = audio.Rack.hardware_foley().grit(0.55).room(0.44).punch(0.92)
+    let hat = audio.Rack.braun_kit().grit(0.38).room(0.22).bright(0.72)
+    let sub = audio.Rack.warm_analog_sub().grit(0.45).warm(0.86).punch(0.78)
+    let reese_rack = audio.Rack.warm_analog_sub().grit(0.88).warm(0.52).tight(0.52).punch(0.84).room(0.12)
+    let glass = audio.Rack.glass_fm_pluck().grit(0.46).bright(0.72).room(0.34)
+
+    // Kick: four-on-the-floor in the boot, syncopated pushes from the Shelf on.
+    // The Guides act (bars 26–28) drops the drums so the reader lands on a braam and a riser.
+    sc.drums(kit, audio.PadRole.Kick, 2u32, 8u32, "x...x...x...x...", "9...8...9...7...")
+    sc.drums(kit, audio.PadRole.Kick, 8u32, 26u32, "x...x...x..xx...", "9...8...9..78...")
+    sc.drums(kit, audio.PadRole.Kick, 28u32, 38u32, "x...x...x..xx...", "9...8...9..78...")
+    // Clap on two and four.
+    sc.drums(clap, audio.PadRole.Clap, 4u32, 26u32, "....x.......x...", "....9.......8...")
+    sc.drums(clap, audio.PadRole.Clap, 28u32, 38u32, "....x.......x...", "....9.......8...")
+    // Hats, open hats, industrial rim.
+    sc.drums(hat, audio.PadRole.ClosedHat, 2u32, 26u32, "x.x.x.x.x.x.x.x.", "6463746364637463")
+    sc.drums(hat, audio.PadRole.ClosedHat, 28u32, 38u32, "x.x.x.x.x.x.x.x.", "6463746364637463")
+    sc.drums(hat, audio.PadRole.OpenHat, 4u32, 26u32, "..x...x...x...x.", "..6...7...6...7.")
+    sc.drums(hat, audio.PadRole.OpenHat, 28u32, 38u32, "..x...x...x...x.", "..6...7...6...7.")
+    sc.drums(hat, audio.PadRole.Rim, 4u32, 26u32, "..x.....x..x....", "..7.....8..6....")
+    sc.drums(hat, audio.PadRole.Rim, 28u32, 38u32, "..x.....x..x....", "..7.....8..6....")
+
+    // Sub drone in the boot, then full-length sub from the Shelf on (keeps the breakdown heavy).
+    sc.bass(sub, 1u32, 3u32, "1...1...1...1...", "8...7...8...6...", 1, 0.0)
+    let tone = audio.ReeseTone {
+        cutoff_hz: 270.0, resonance: 0.42, grit: 0.88, warm: 0.52, detune_cents: 18.0
+        interval_st: -12.0, pair_b_mix: 0.36, reese_mix: 0.78, sub_mix: 1.0, env_amt: 1.65
+    }
+    sc.reese(reese_rack, 4u32, 38u32, "1...1...3...1...5...1...3...1...", "9...8...7...8...9...8...7...6...", 1, 18.0, tone)
+    sc.bass(sub, 4u32, 38u32, "1...1...1...1...", "9...8...9...7...", 1, 0.0)
+
+    // Retro-futurist glass arpeggio over the groove.
+    sc.pluck(glass, 8u32, 38u32, "1.3.5.3.1.3.5.7.", "7.6.8.6.7.6.8.9.", 4)
+
+    // Monumental impacts and BRAAAM swells on every scene downbeat.
+    let boom = audio.BoomSpec { midi: 31.0, vel: 1.0, decay_ms: 900.0, punch: 0.92, grit: 0.82, room: 0.72 }
+    sc.boom(boom.at(bar_ns(4)))
+    sc.boom(boom.at(bar_ns(8)))
+    sc.boom(boom.at(bar_ns(12)))
+    sc.boom(boom.at(bar_ns(18)))
+    sc.boom(boom.at(bar_ns(22)))
+    sc.boom(boom.at(bar_ns(26)))
+    sc.boom(boom.at(bar_ns(28)))
+    sc.boom(boom.at(bar_ns(30)))
+    sc.boom(boom.at(bar_ns(34)))
+    sc.boom(boom.at(bar_ns(37)))
+    let braam = audio.BraamSpec { midi: 26.0, dur_ns: bar_ns(2), vel: 1.0, swell_ms: 760.0, grit: 0.92, dissonant_st: 1.0, room: 0.72 }
+    sc.braam(audio.BraamSpec { at_ns: bar_ns(0), ..braam })
+    sc.braam(audio.BraamSpec { at_ns: bar_ns(12), ..braam })
+    sc.braam(audio.BraamSpec { at_ns: bar_ns(22), ..braam })
+    sc.braam(audio.BraamSpec { at_ns: bar_ns(26), dur_ns: bar_ns(1), ..braam })
+    sc.braam(audio.BraamSpec { at_ns: bar_ns(30), dur_ns: bar_ns(1), ..braam })
+    sc.braam(audio.BraamSpec { at_ns: bar_ns(34), dur_ns: bar_ns(3), ..braam })
+
+    // Reverse-reverb swells into each act.
+    let swell = audio.SwellCue { len_ns: bar_ns(1), midi: 50.0, gain_db: -10.0, bright: 0.5, breath: 0.55, t60_s: 2.6 }
+    sc.swell(audio.SwellCue.ending(swell, bar_ns(4)))
+    sc.swell(audio.SwellCue.ending(swell, bar_ns(8)))
+    sc.swell(audio.SwellCue.ending(swell, bar_ns(12)))
+    sc.swell(audio.SwellCue.ending(swell, bar_ns(18)))
+    sc.swell(audio.SwellCue.ending(swell, bar_ns(22)))
+    sc.swell(audio.SwellCue.ending(swell, bar_ns(26)))
+    sc.swell(audio.SwellCue.ending(swell, bar_ns(28)))
+    sc.swell(audio.SwellCue.ending(swell, bar_ns(30)))
+    sc.swell(audio.SwellCue.ending(swell, bar_ns(34)))
+
+    sc.tail_fade(DURATION_NS - 700_000_000u64)
+    let buf = sc.bounce(audio.KitBank.empty())
+    bloodshot.write_wav_i16(path, buf)?
+}
+
+// ── Base layer: ground, matrix rain, pixel/CRT, preview stills ──────────────────────────────────
+priv fn full_rect() -> ui.Rect { ui.Rect.new(0.0, 0.0, W, H) }
+priv fn rain(mut stage: bloodshot.Stage, t: f32, intensity: f32, flash: f32, seed: f32) {
+    stage.shader(full_rect(), bloodshot.gpu.ShaderKind.custom(
+        bloodshot.gpu.CUSTOM_SHADER_BLOOD_RAIN,
+        bloodshot.gpu.blood_rain_params(intensity, 0.24, 1.0, flash, seed).raw()), t, 1.0)
+}
+priv fn codec(mut stage: bloodshot.Stage, t: f32, crunch: f32, mosh: f32, tear: f32, chroma: f32,
+    starve: f32, invert: f32, crt: f32, block_px: f32, seed: f32) {
+    stage.shader(full_rect(), bloodshot.gpu.ShaderKind.custom(
+        bloodshot.gpu.CUSTOM_SHADER_CODEC_CRUNCH,
+        bloodshot.gpu.codec_crunch_params(crunch, mosh, tear, chroma, starve, invert, crt, block_px, seed).raw()), t, 1.0)
+}
+priv fn lightning(mut stage: bloodshot.Stage, t: f32, x: f32, flash: f32, age: f32, seed: f32) {
+    stage.shader(full_rect(), bloodshot.gpu.ShaderKind.custom(
+        bloodshot.gpu.CUSTOM_SHADER_LIGHTNING,
+        bloodshot.gpu.crimson_lightning_params(x, flash, age, seed, 1.0).raw()), t, 1.0)
+}
+priv fn shock(mut stage: bloodshot.Stage, t: f32, progress: f32, seed: f32) {
+    if progress <= 0.0 || progress >= 1.0 { return }
+    stage.shader(full_rect(), bloodshot.gpu.ShaderKind.custom(
+        bloodshot.gpu.CUSTOM_SHADER_SHOCKWAVE,
+        bloodshot.gpu.shockwave_params(1.0, 0.10, 0.08, progress, 3.0, 2.0, 0.55, seed).raw()), t, 1.0)
+}
+
+priv fn film_at(t: f32) -> u32 {
+    let bf = bar_s(B_FILMS)
+    let step = (bar_s(B_STACK) - bf) / 3.0
+    let k = ((t - bf) / step).to_i64()
+    if k < 0i64 { 0u32 } else if k > 2i64 { 2u32 } else { k.to_u32() }
+}
+
+priv fn draw_base(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage) {
+    let b4 = bar_ns(B_SHELF)
+    let b8 = bar_ns(B_BROWSE)
+    let b12 = bar_ns(B_FILMS)
+    let b18 = bar_ns(B_STACK)
+    let b22 = bar_ns(B_GET)
+    let b26 = bar_ns(B_GUIDES)
+    let b30 = bar_ns(B_PUBLISH)
+    let b34 = bar_ns(B_FINALE)
+    let s4 = bar_s(B_SHELF)
+    let s8 = bar_s(B_BROWSE)
+    let s12 = bar_s(B_FILMS)
+    let s18 = bar_s(B_STACK)
+    let s22 = bar_s(B_GET)
+    let s26 = bar_s(B_GUIDES)
+    let s30 = bar_s(B_PUBLISH)
+    let s34 = bar_s(B_FINALE)
+    if t_ns < b4 {
+        // Boot: CRT opens, rain builds, lightning at the end of the boot.
+        let open = ramp_s(t, 0.0, 0.85)
+        let crt = 1.0 - ease_out(open)
+        let flash = ramp_s(t, 5.55, 0.05) * (1.0 - ramp_s(t, 5.75, 0.55))
+        rain(mut stage, t, 0.18 + 0.30 * ramp_s(t, 0.5, 4.0), flash, 7.0)
+        if flash > 0.01 { lightning(mut stage, t, 0.72, flash, 0.15, 3.0) }
+        codec(mut stage, t, 0.10, 0.0, 0.0, 0.06, 0.05, 0.0, crt, 8.0, 11.0)
+    } else if t_ns < b8 {
+        // Shelf: rain + subtle pixel crunch; shockwave on the downbeat.
+        rain(mut stage, t, 0.46, 0.0, 7.0)
+        shock(mut stage, t, (t - s4) / 0.65, 5.0)
+        codec(mut stage, t, 0.14, 0.0, 0.0, 0.08, 0.08, 0.0, 0.0, 8.0, 13.0)
+    } else if t_ns < b12 {
+        // Browse: the search interface sits on the rain.
+        rain(mut stage, t, 0.40, 0.0, 17.0)
+        shock(mut stage, t, (t - s8) / 0.65, 7.0)
+        codec(mut stage, t, 0.15, 0.0, 0.0, 0.08, 0.08, 0.0, 0.0, 8.0, 15.0)
+    } else if t_ns < b18 {
+        // Films: full-bleed preview stills, pixel/CRT crunch, lightning on cuts.
+        let k = film_at(t)
+        let slot = k + 1u32
+        stage.image(slot, full_rect(), 0.92)
+        let cut_t = s12 + ((s18 - s12) / 3.0) * k.to_f32()
+        let flash = flash_a(t, cut_t)
+        if flash > 0.01 { lightning(mut stage, t, 0.18 + 0.64 * ((k.to_f32() * 0.37) % 1.0), flash, 0.2, 17.0 + k.to_f32()) }
+        codec(mut stage, t, 0.30, 0.12, 0.04 + 0.18 * flash, 0.22, 0.14, 0.0, 0.0, 8.0, 19.0 + k.to_f32())
+    } else if t_ns < b22 {
+        rain(mut stage, t, 0.52, 0.0, 23.0)
+        shock(mut stage, t, (t - s18) / 0.7, 9.0)
+        codec(mut stage, t, 0.16, 0.0, 0.0, 0.10, 0.10, 0.0, 0.0, 8.0, 29.0)
+    } else if t_ns < b26 {
+        rain(mut stage, t, 0.55, 0.0, 31.0)
+        shock(mut stage, t, (t - s22) / 0.7, 37.0)
+        codec(mut stage, t, 0.18, 0.0, 0.0, 0.12, 0.10, 0.0, 0.0, 8.0, 41.0)
+    } else if t_ns < b30 {
+        // Guides: the drums drop out, the page lights up.
+        let flash = flash_a(t, s26)
+        rain(mut stage, t, 0.44, flash, 43.0)
+        if flash > 0.01 { lightning(mut stage, t, 0.30, flash, 0.2, 47.0) }
+        shock(mut stage, t, (t - s26) / 0.72, 51.0)
+        codec(mut stage, t, 0.14, 0.0, 0.0, 0.10, 0.10, 0.0, 0.0, 8.0, 53.0)
+    } else if t_ns < b34 {
+        let flash = flash_a(t, s30)
+        rain(mut stage, t, 0.50, flash, 55.0)
+        if flash > 0.01 { lightning(mut stage, t, 0.56, flash, 0.2, 57.0) }
+        codec(mut stage, t, 0.16, 0.0, 0.0, 0.10, 0.10, 0.0, 0.0, 8.0, 59.0)
+    } else {
+        let flash = flash_a(t, s34)
+        let crt = ramp_s(t, bar_s(B_END) - 0.80, 0.68)
+        rain(mut stage, t, 0.62, flash, 59.0)
+        if flash > 0.01 { lightning(mut stage, t, 0.50, flash, 0.15, 61.0) }
+        codec(mut stage, t, 0.16, 0.0, 0.0, 0.10, 0.10, 0.0, crt, 8.0, 67.0)
+    }
+}
+
+// ── Foreground: layers, type, terminal, cards ───────────────────────────────────────────────────
+priv fn layer(mut stage: bloodshot.Stage, v: ui.View<bloodshot.PreviewMsg>, xf: bloodshot.gpu.LayerTransform) {
+    stage.layer_begin(v, xf)
+}
+priv fn end_layer(mut stage: bloodshot.Stage, v: ui.View<bloodshot.PreviewMsg>) {
+    stage.layer_end(v)
+}
+
+priv fn draw_boot(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    let a = ramp_s(t, 0.55, 0.55)
+    let xf = bloodshot.gpu.LayerTransform { opacity: a, ty: (1.0 - ease_out(ramp_s(t, 0.55, 0.7))) * 10.0 }
+    layer(mut stage, v, xf)
+    txt(mut v, mut stage, "boot_kicker", "BLOODBANK // THE RED SHELF // TRANSMISSION", 56.0, 54.0, 11.0, FONT_MONO, fade(RED, 0.95))
+    txt(mut v, mut stage, "boot_kicker2", "SIGNAL ACQUIRED", 800.0, 54.0, 11.0, FONT_MONO, fade(INK, 0.65))
+    box(mut v, "boot_rule", 56.0, 74.0, 848.0, 1.0, fade(RED, 0.55), ui.Color.clear(), 0.0)
+
+    let lines: [str; 5] = [
+        "> LINKING TO BLOODSHOT...",
+        "> SHELF ONLINE // OPEN TO EVERYONE",
+        "> FILMS. PACKAGES. LOOKS. GUIDES. SKILL.",
+        "> NO ACCOUNTS. NO FRICTION.",
+        "> READY."
+    ]
+    for i in 0..5u64 {
+        let s = typed(lines[i], t, 0.85 + i.to_f32() * 0.55, 24.0)
+        if s.len > 0 {
+            let ink = if i == 4u64 { fade(HOT, 0.95) } else { fade(INK, 0.88) }
+            txt(mut v, mut stage, "boot_ln$i", s, 64.0, 104.0 + i.to_f32() * 22.0, 12.5, FONT_MONO, ink)
+        }
+    }
+    // ASCII wordmark reveal.
+    let logo = ascii_logo()
+    let la = ramp_s(t, 2.6, 0.7)
+    if la > 0.01 {
+        for i in 0..5u64 {
+            let s = logo[i]
+            txt(mut v, mut stage, "boot_logo$i", s, 64.0, 246.0 + i.to_f32() * 14.0, 12.0, FONT_MONO, fade(RED, la * 0.95))
+        }
+    }
+    // ASCII blood drop.
+    let drop = ascii_drop()
+    let da = ramp_s(t, 3.5, 0.6)
+    if da > 0.01 {
+        for i in 0..6u64 {
+            txt(mut v, mut stage, "boot_drop$i", drop[i], 760.0, 236.0 + i.to_f32() * 16.0, 13.0, FONT_MONO, fade(HOT, da * 0.9))
+        }
+    }
+    let foot = "A MARKETPLACE FOR FILMS, PACKAGES, LOOKS, GUIDES AND SKILLS."
+    let ft = typed(foot, t, 4.2, 36.0)
+    txt(mut v, mut stage, "boot_foot", ft, 64.0, 462.0, 10.5, FONT_MONO, fade(INK, 0.72))
+    if blink(t, 2.2) {
+        box(mut v, "boot_cursor", 64.0 + ft.len.to_f32() * 6.3 + 4.0, 462.0, 7.0, 12.0, fade(HOT, 0.9), ui.Color.clear(), 0.0)
+    }
+    txt(mut v, mut stage, "boot_side", "UPLINK LIVE // CHANNEL RED // D PHRYGIAN", 690.0, 462.0, 9.0, FONT_MONO, fade(DIM, 0.95))
+    end_layer(mut stage, v)
+}
+
+priv fn draw_shelf(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    let b4 = bar_s(B_SHELF)
+    let a = ramp_s(t, b4 + 0.05, 0.45)
+    let xf = bloodshot.gpu.LayerTransform { opacity: a, ty: (1.0 - ease_out(ramp_s(t, b4 + 0.05, 0.6))) * 16.0 }
+    layer(mut stage, v, xf)
+    txt(mut v, mut stage, "shelf_kicker", "[ THE SHELF ]", 56.0, 48.0, 11.0, FONT_MONO, fade(RED, 0.95))
+    txt(mut v, mut stage, "shelf_kicker2", "BLOODSHOT'S COMMUNITY MARKETPLACE", 678.0, 48.0, 11.0, FONT_MONO, fade(INK, 0.65))
+    box(mut v, "shelf_rule", 56.0, 68.0, 848.0, 1.0, fade(RED, 0.55), ui.Color.clear(), 0.0)
+
+    // Giant wordmark with a red ink offset.
+    let tw = display_w("BLOODBANK", 142.0, -0.025)
+    let tx = (W - tw) * 0.5
+    display(mut v, mut stage, "shelf_title_red", "BLOODBANK", tx + 5.0, 100.0, 142.0, fade(RED, 0.92), -0.025)
+    display(mut v, mut stage, "shelf_title", "BLOODBANK", tx, 96.0, 142.0, INK, -0.025)
+    txt_loose(mut v, mut stage, "shelf_sub", "THE COMMUNITY SHELF FOR BLOODSHOT", 60.0, 250.0, 15.0, FONT_MONO, fade(HOT, 0.95), 0.08)
+    txt(mut v, mut stage, "shelf_sub2", "FILMS  /  PACKAGES  /  LOOKS  /  GUIDES  /  SKILL", 60.0, 276.0, 10.5, FONT_MONO, fade(INK, 0.68))
+
+    // Category cards: what is on the shelf and what it is for.
+    let labels: [str; 6] = ["[ FILM ]", "[ PACKAGE ]", "[ LOOK ]", "[ GUIDE ]", "[ SKILL ]", "[ PUBLISH ]"]
+    let words: [str; 6] = ["FILMS", "PACKAGES", "LOOKS", "GUIDES", "SKILL", "PUBLISH"]
+    let l1: [str; 6] = ["path-traced shorts", "pull a module", "cinemagrade", "field notes", "agent skill", "your work"]
+    let l2: [str; 6] = ["rendered from code", "the stack follows", "copy the grade", "from the makers", "directs the film", "on the shelf"]
+    for i in 0..6u64 {
+        let cx = 56.0 + i.to_f32() * 144.0
+        let cy = 316.0
+        let start = b4 + 0.38 + i.to_f32() * 0.07
+        let ca = ramp_s(t, start, 0.4)
+        if ca > 0.01 {
+            let cxf = bloodshot.gpu.LayerTransform { opacity: ca, ty: (1.0 - ease_out(ramp_s(t, start, 0.45))) * 9.0 }
+            layer(mut stage, v, cxf)
+            box(mut v, "shelf_card$i", cx, cy, 128.0, 128.0, ui.Color.srgb(8u8, 8u8, 11u8, 0.84), fade(RED, 0.42), 1.0)
+            box(mut v, "shelf_card_top$i", cx, cy, 128.0, 2.0, fade(RED, 0.8), ui.Color.clear(), 0.0)
+            txt(mut v, mut stage, "shelf_lab$i", labels[i], cx + 11.0, cy + 10.0, 7.4, FONT_MONO, fade(ACCENT, 0.95))
+            let ws = fit_size(words[i], 104.0, 26.0)
+            display(mut v, mut stage, "shelf_word$i", words[i], cx + 10.0, cy + 28.0, ws, INK, -0.02)
+            txt(mut v, mut stage, "shelf_l1_$i", l1[i], cx + 11.0, cy + 82.0, 8.0, FONT_MONO, fade(HOT, 0.95))
+            txt(mut v, mut stage, "shelf_l2_$i", l2[i], cx + 11.0, cy + 98.0, 8.0, FONT_MONO, fade(DIM, 0.95))
+            end_layer(mut stage, v)
+        }
+    }
+    // Footer ticker.
+    txt(mut v, mut stage, "shelf_foot", "BROWSE  //  SEARCH  //  COPY  //  INSTALL  //  PUBLISH", 60.0, 470.0, 11.0, FONT_MONO, fade(INK, 0.72))
+    txt(mut v, mut stage, "shelf_url", "bloodbank.top", 712.0, 470.0, 11.0, FONT_MONO, fade(HOT, 0.95))
+    end_layer(mut stage, v)
+}
+
+priv fn draw_browse(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    let b8 = bar_s(B_BROWSE)
+    let u = t - b8
+    let a = ramp_s(t, b8 + 0.05, 0.42)
+    let xf = bloodshot.gpu.LayerTransform { opacity: a, ty: (1.0 - ease_out(ramp_s(t, b8 + 0.05, 0.55))) * 14.0 }
+    layer(mut stage, v, xf)
+    kicker_pair(mut v, mut stage, "browse", "[ BROWSE ]", "SEARCH // FILTER // COPY // INSTALL", 694.0)
+
+    // Window chrome.
+    box(mut v, "br_win", 56.0, 84.0, 848.0, 414.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.92), fade(RED, 0.55), 1.0)
+    box(mut v, "br_bar", 56.0, 84.0, 848.0, 30.0, fade(RED, 0.16), ui.Color.clear(), 0.0)
+    box(mut v, "br_barline", 56.0, 114.0, 848.0, 1.0, fade(RED, 0.38), ui.Color.clear(), 0.0)
+    display(mut v, mut stage, "br_brand", "BLOODBANK", 70.0, 91.0, 12.0, INK, -0.015)
+    txt(mut v, mut stage, "br_nav1", "BROWSE", 704.0, 95.0, 9.0, FONT_MONO, fade(HOT, 0.95))
+    box(mut v, "br_navline", 704.0, 108.0, 44.0, 2.0, fade(HOT, 0.95), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "br_nav2", "PUBLISH", 770.0, 95.0, 9.0, FONT_MONO, fade(INK, 0.55))
+    txt(mut v, mut stage, "br_nav3", "REPO", 844.0, 95.0, 9.0, FONT_MONO, fade(INK, 0.55))
+
+    // Sidebar: kind filter + sort + tags.
+    box(mut v, "br_side", 204.0, 115.0, 1.0, 383.0, fade(RED, 0.28), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "br_kind_l", "KIND", 72.0, 130.0, 8.2, FONT_MONO, fade(ACCENT, 0.95))
+    let kinds: [str; 6] = ["ALL", "FILMS", "PACKAGES", "LOOKS", "GUIDES", "SKILL"]
+    let sel: u64 = if u >= 1.75 { 1u64 } else { 0u64 }
+    for i in 0..6u64 {
+        let ky = 150.0 + i.to_f32() * 22.0
+        if i == sel {
+            box(mut v, "br_sel$i", 64.0, ky - 4.0, 132.0, 20.0, fade(RED, 0.22), fade(RED, 0.55), 1.0)
+            box(mut v, "br_selbar$i", 64.0, ky - 4.0, 2.0, 20.0, fade(HOT, 0.95), ui.Color.clear(), 0.0)
+        }
+        let kink = if i == sel { fade(INK, 0.96) } else { fade(INK, 0.62) }
+        txt(mut v, mut stage, "br_kind$i", kinds[i], 76.0, ky, 9.8, FONT_MONO, kink)
+    }
+    txt(mut v, mut stage, "br_sort_l", "SORT", 72.0, 300.0, 8.2, FONT_MONO, fade(ACCENT, 0.95))
+    txt(mut v, mut stage, "br_sort1", "CURATED", 72.0, 316.0, 9.4, FONT_MONO, fade(INK, 0.92))
+    txt(mut v, mut stage, "br_sort2", "LATEST", 72.0, 334.0, 9.4, FONT_MONO, fade(INK, 0.45))
+    txt(mut v, mut stage, "br_sort3", "A-Z", 72.0, 352.0, 9.4, FONT_MONO, fade(INK, 0.45))
+    txt(mut v, mut stage, "br_tags_l", "TAGS", 72.0, 384.0, 8.2, FONT_MONO, fade(ACCENT, 0.95))
+    let tagstr: [str; 5] = ["path-trace", "cinemagrade", "openpbr", "lighting", "audio"]
+    for i in 0..5u64 {
+        txt(mut v, mut stage, "br_tag$i", tagstr[i], 72.0, 400.0 + i.to_f32() * 15.0, 8.8, FONT_MONO, fade(HOT, 0.78))
+    }
+    txt(mut v, mut stage, "br_open", "open to everyone", 72.0, 478.0, 7.8, FONT_MONO, fade(DIM, 0.95))
+
+    // Search box with a typed query and a caret.
+    let sb = if u > 0.6 { fade(HOT, 0.85) } else { fade(RED, 0.45) }
+    box(mut v, "br_search", 220.0, 130.0, 400.0, 32.0, ui.Color.srgb(12u8, 12u8, 16u8, 0.95), sb, 1.0)
+    txt(mut v, mut stage, "br_prompt", "$ search", 230.0, 139.0, 9.8, FONT_MONO, fade(DIM, 0.95))
+    let q = typed("\"path trace\"", u, 0.95, 8.0)
+    if q.len > 0 {
+        txt(mut v, mut stage, "br_q", q, 288.0, 139.0, 10.0, FONT_MONO, fade(INK, 0.95))
+    } else {
+        txt(mut v, mut stage, "br_qph", "type to search the shelf...", 288.0, 140.0, 9.4, FONT_MONO, fade(INK, 0.42))
+    }
+    let caret_a = if blink(u, 2.0) { 0.9 } else { 0.1 }
+    box(mut v, "br_caret", 290.0 + q.len.to_f32() * 6.0, 136.0, 1.6, 17.0, fade(HOT, caret_a), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "br_live", "LIVE", 638.0, 138.0, 8.4, FONT_MONO, fade(ACCENT, 0.95))
+    txt(mut v, mut stage, "br_live2", "SHELF INDEX", 638.0, 150.0, 7.2, FONT_MONO, fade(DIM, 0.9))
+
+    // Meta row.
+    if u < 1.75 {
+        txt(mut v, mut stage, "br_meta", "SHOWING // CURATED SHELF", 220.0, 172.0, 9.0, FONT_MONO, fade(ACCENT, 0.95))
+        txt(mut v, mut stage, "br_meta2", "SORT // CURATED", 440.0, 172.0, 8.6, FONT_MONO, fade(DIM, 0.95))
+    } else {
+        txt(mut v, mut stage, "br_meta", "MATCH // FILM  ·  CELADON", 220.0, 172.0, 9.0, FONT_MONO, fade(HOT, 0.95))
+        txt(mut v, mut stage, "br_meta2", "FILTER // FILMS", 790.0, 172.0, 8.6, FONT_MONO, fade(DIM, 0.95))
+    }
+
+    // Result cards: a curated shelf, then the search narrows to Celadon.
+    let cn: [str; 6] = ["CELADON", "COPPER RELAY", "ORBITAL DECAY", "CRIMSON HALATION", "LIGHT A SHAPE", "BLOODSHOT SKILL"]
+    let ct: [str; 6] = ["FILM", "FILM", "FILM", "LOOK", "GUIDE", "SKILL"]
+    let cl: [str; 6] = ["editorial_print", "crimson_halation", "neon_dark", "crimson_cinema", "apple_dark", "crimson_halation"]
+    let cbg: [ui.Color; 6] = [
+        ui.Color.srgb(228u8, 224u8, 213u8, 1.0), ui.Color.srgb(18u8, 2u8, 4u8, 1.0), ui.Color.srgb(5u8, 7u8, 12u8, 1.0),
+        ui.Color.srgb(26u8, 5u8, 8u8, 1.0), ui.Color.srgb(11u8, 14u8, 19u8, 1.0), ui.Color.srgb(18u8, 2u8, 4u8, 1.0)
+    ]
+    let cfg: [ui.Color; 6] = [
+        ui.Color.srgb(22u8, 22u8, 24u8, 1.0), ui.Color.srgb(251u8, 152u8, 144u8, 1.0), ui.Color.srgb(120u8, 200u8, 255u8, 1.0),
+        ui.Color.srgb(255u8, 142u8, 130u8, 1.0), ui.Color.srgb(155u8, 180u8, 208u8, 1.0), ui.Color.srgb(244u8, 241u8, 234u8, 1.0)
+    ]
+    for i in 0..6u64 {
+        let app = ramp_s(u, 0.28 + i.to_f32() * 0.07, 0.3)
+        let rem: f32 = if i == 0u64 { 1.0 } else { 1.0 - ramp_s(u, 1.68, 0.25) }
+        let ca = app * rem
+        if ca > 0.01 {
+            let cx = 220.0 + (i % 2u64).to_f32() * 158.0
+            let cy = 190.0 + (i / 2u64).to_f32() * 98.0
+            let cxf = bloodshot.gpu.LayerTransform { opacity: ca, ty: (1.0 - ease_out(ramp_s(u, 0.28 + i.to_f32() * 0.07, 0.35))) * 8.0 }
+            layer(mut stage, v, cxf)
+            let on = (i == 0u64) && (u >= 0.95)
+            let cborder = if on { fade(HOT, 0.95) } else { fade(RED, 0.35) }
+            let cbw = if on { 2.0 } else { 1.0 }
+            box(mut v, "br_card$i", cx, cy, 148.0, 88.0, cbg[i], cborder, cbw)
+            txt(mut v, mut stage, "br_ct$i", ct[i], cx + 8.0, cy + 7.0, 7.2, FONT_MONO, fade(cfg[i], 0.86))
+            let cts = fit_size(cn[i], 132.0, 14.0)
+            display(mut v, mut stage, "br_cn$i", cn[i], cx + 8.0, cy + 34.0, cts, cfg[i], -0.015)
+            txt(mut v, mut stage, "br_cl$i", cl[i], cx + 8.0, cy + 66.0, 7.2, FONT_MONO, fade(cfg[i], 0.7))
+            end_layer(mut stage, v)
+        }
+    }
+
+    // Right-hand shelf board: what you are looking at before the search narrows.
+    let pa = ramp_s(u, 0.30, 0.4) * (1.0 - ramp_s(u, 1.68, 0.22))
+    if pa > 0.01 {
+        let pxf = bloodshot.gpu.LayerTransform { opacity: pa, ty: (1.0 - ease_out(ramp_s(u, 0.30, 0.45))) * 12.0 }
+        layer(mut stage, v, pxf)
+        box(mut v, "br_board", 540.0, 186.0, 364.0, 304.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.9), fade(RED, 0.5), 1.0)
+        txt(mut v, mut stage, "br_board_t", "ON THE SHELF", 556.0, 200.0, 9.6, FONT_MONO, fade(ACCENT, 0.95))
+        display(mut v, mut stage, "br_board_h", "PICK. COPY. RENDER.", 556.0, 220.0, 26.0, INK, -0.02)
+        let bn: [str; 5] = ["FILMS", "PACKAGES", "LOOKS", "GUIDES", "SKILL"]
+        let bd: [str; 5] = [
+            "path-traced shorts, ready to render",
+            "pull a module, the stack follows",
+            "CinemaGrade — copy the grade",
+            "the craft, written by makers",
+            "agent docs that direct the film"
+        ]
+        for i in 0..5u64 {
+            let by = 264.0 + i.to_f32() * 32.0
+            display(mut v, mut stage, "br_board_n$i", bn[i], 556.0, by, 14.0, HOT, -0.02)
+            txt(mut v, mut stage, "br_board_d$i", bd[i], 556.0, by + 16.0, 7.6, FONT_MONO, fade(INK, 0.72))
+        }
+        txt(mut v, mut stage, "br_board_f", "NO ACCOUNTS  //  NO FRICTION  //  NOTHING TO BUY", 556.0, 460.0, 7.8, FONT_MONO, fade(HOT, 0.9))
+        end_layer(mut stage, v)
+    }
+
+    // Notes that fill the result column once the search narrows to one film.
+    let na = ramp_s(u, 2.05, 0.35)
+    if na > 0.01 {
+        let nxf = bloodshot.gpu.LayerTransform { opacity: na, ty: (1.0 - ease_out(ramp_s(u, 2.05, 0.45))) * 10.0 }
+        layer(mut stage, v, nxf)
+        box(mut v, "br_qbox", 378.0, 190.0, 148.0, 88.0, ui.Color.srgb(8u8, 8u8, 12u8, 0.92), fade(RED, 0.35), 1.0)
+        txt(mut v, mut stage, "br_qbox_l", "QUERY", 386.0, 199.0, 7.2, FONT_MONO, fade(ACCENT, 0.95))
+        txt(mut v, mut stage, "br_qbox_q", "\"path trace\"", 386.0, 213.0, 8.8, FONT_MONO, fade(INK, 0.95))
+        txt(mut v, mut stage, "br_qbox_l2", "TAG MATCH", 386.0, 235.0, 7.2, FONT_MONO, fade(ACCENT, 0.95))
+        txt(mut v, mut stage, "br_qbox_t", "path-trace", 386.0, 249.0, 8.8, FONT_MONO, fade(HOT, 0.95))
+        box(mut v, "br_notes", 220.0, 288.0, 306.0, 186.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.9), fade(RED, 0.4), 1.0)
+        txt(mut v, mut stage, "br_notes_h", "WHY IT MATCHES", 232.0, 298.0, 8.4, FONT_MONO, fade(ACCENT, 0.95))
+        let nl: [str; 5] = ["TYPE", "LOOK", "ORIGIN", "SERIES", "LICENSE"]
+        let nv: [str; 5] = ["film", "editorial_print", "official flagship", "Bloodshot", "MIT"]
+        for i in 0..5u64 {
+            let ny = 318.0 + i.to_f32() * 20.0
+            txt(mut v, mut stage, "br_nl$i", nl[i], 232.0, ny, 8.2, FONT_MONO, fade(DIM, 0.95))
+            txt(mut v, mut stage, "br_nv$i", nv[i], 300.0, ny, 8.8, FONT_MONO, fade(INK, 0.9))
+        }
+        txt(mut v, mut stage, "br_notes_f", "COPY THE INSTALL LINE. PULL THE FILM.", 232.0, 442.0, 7.8, FONT_MONO, fade(HOT, 0.9))
+        end_layer(mut stage, v)
+    }
+
+    // Detail panel: the listing page for the matched film.
+    let da = ramp_s(u, 1.95, 0.4)
+    if da > 0.01 {
+        let dxf = bloodshot.gpu.LayerTransform { opacity: da, ty: (1.0 - ease_out(ramp_s(u, 1.95, 0.5))) * 14.0 }
+        layer(mut stage, v, dxf)
+        box(mut v, "br_det", 540.0, 186.0, 364.0, 304.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.94), fade(RED, 0.6), 1.0)
+        box(mut v, "br_poster", 552.0, 198.0, 340.0, 92.0, PAPER, ui.Color.clear(), 0.0)
+        box(mut v, "br_posterbar", 552.0, 198.0, 4.0, 92.0, RED, ui.Color.clear(), 0.0)
+        display(mut v, mut stage, "br_poster_t", "CELADON", 566.0, 214.0, 34.0, PAPER_INK, -0.02)
+        txt(mut v, mut stage, "br_poster_s", "FILM // editorial_print", 566.0, 262.0, 7.0, FONT_MONO, ui.Color.srgb(40u8, 40u8, 44u8, 0.95))
+        txt(mut v, mut stage, "br_det_id", "film/celadon", 552.0, 302.0, 9.8, FONT_MONO, fade(HOT, 0.95))
+        let dl: [str; 3] = [
+            "A turned ceramic cup, path-traced into a pool",
+            "of light — glaze, depth of field and a look",
+            "you can bend without recompiling."
+        ]
+        for i in 0..3u64 {
+            txt(mut v, mut stage, "br_dl$i", dl[i], 552.0, 320.0 + i.to_f32() * 14.5, 9.2, FONT_MONO, fade(INK, 0.9))
+        }
+        txt(mut v, mut stage, "br_det_tags", "PATH-TRACED / OPENPBR / GLAZE / STARTER", 552.0, 378.0, 8.2, FONT_MONO, fade(ACCENT, 0.95))
+        box(mut v, "br_inst", 552.0, 396.0, 340.0, 40.0, ui.Color.srgb(10u8, 10u8, 14u8, 0.96), fade(RED, 0.4), 1.0)
+        txt(mut v, mut stage, "br_inst1", "$ bloodbank get film/celadon", 560.0, 403.0, 9.0, FONT_MONO, fade(HOT, 0.95))
+        txt(mut v, mut stage, "br_inst2", "> clone. setup. render celadon.", 560.0, 418.0, 8.4, FONT_MONO, fade(DIM, 0.95))
+        let copied = u >= 2.9
+        let copy_fill = if copied { fade(RED, 0.55) } else { ui.Color.srgb(14u8, 8u8, 10u8, 0.9) }
+        let copy_border = if copied { fade(HOT, 0.95) } else { fade(RED, 0.6) }
+        box(mut v, "br_copy", 552.0, 447.0, 106.0, 26.0, copy_fill, copy_border, 1.0)
+        let copy_txt = if copied { "COPIED" } else { "COPY" }
+        txt(mut v, mut stage, "br_copy_t", copy_txt, 568.0, 453.0, 9.2, FONT_MONO, fade(INK, 0.95))
+        let ph = 0.72 + 0.28 * pulse(t, 4.0)
+        box(mut v, "br_get", 666.0, 447.0, 128.0, 26.0, fade(RED, 0.22 * ph), fade(HOT, 0.95), 1.0)
+        txt(mut v, mut stage, "br_get_t", "GET IT  >", 686.0, 453.0, 10.0, FONT_MONO, fade(INK, 0.96))
+        let hint = if copied { "COPIED // RUN IT IN YOUR TERMINAL" } else { "INSTALL LINE READY TO COPY" }
+        txt(mut v, mut stage, "br_hint", hint, 552.0, 478.0, 7.8, FONT_MONO, fade(DIM, 0.95))
+        end_layer(mut stage, v)
+    }
+    end_layer(mut stage, v)
+
+    txt(mut v, mut stage, "br_foot", "EVERY LISTING IS A COPY AWAY FROM YOUR TIMELINE.", 56.0, 512.0, 9.6, FONT_MONO, fade(INK, 0.72))
+    txt(mut v, mut stage, "br_url", "bloodbank.top", 778.0, 512.0, 9.6, FONT_MONO, fade(HOT, 0.95))
+}
+
+priv fn draw_films(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    let k = film_at(t)
+    let bf = bar_s(B_FILMS)
+    let step = (bar_s(B_STACK) - bf) / 3.0
+    let start = bf + k.to_f32() * step
+    let a = ramp_s(t, start + 0.02, 0.25) * (1.0 - ramp_s(t, start + step - 0.14, 0.12))
+    let xf = bloodshot.gpu.LayerTransform { opacity: a, ty: (1.0 - ease_out(ramp_s(t, start + 0.02, 0.45))) * 18.0 }
+    layer(mut stage, v, xf)
+    // Dark blood wash over the still (in the layer, above the base image).
+    box(mut v, "film_wash", 0.0, 0.0, W, H, ui.Color.srgb(6u8, 3u8, 5u8, 0.42), ui.Color.clear(), 0.0)
+    box(mut v, "film_wash2", 0.0, 330.0, W, 210.0, ui.Color.srgb(5u8, 2u8, 4u8, 0.72), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "film_kicker", "[ FILMS ]", 56.0, 48.0, 11.0, FONT_MONO, fade(RED, 0.95))
+    txt(mut v, mut stage, "film_kicker2", "PLAYABLE ON THE SHELF", 760.0, 48.0, 11.0, FONT_MONO, fade(INK, 0.65))
+    box(mut v, "film_rule", 56.0, 68.0, 848.0, 1.0, fade(RED, 0.55), ui.Color.clear(), 0.0)
+
+    let titles: [str; 3] = ["CELADON", "COPPER RELAY", "ORBITAL DECAY"]
+    let ids: [str; 3] = ["film/celadon", "film/copper-relay", "film/orbital-decay"]
+    let summaries: [str; 3] = [
+        "A turned ceramic cup, path-traced into a pool of light — glaze, depth of field, GLB export.",
+        "Pin meets socket. One contact drives the lamp and the sound — the minimal starter film.",
+        "A stranded hauler torn open by orbital debris — it breaks apart and burns through reentry."
+    ]
+    let tags: [str; 3] = [
+        "PATH-TRACE  /  OPENPBR  /  GLAZE  /  STARTER",
+        "MOTION  /  AUDIO  /  BEAT GRID  /  STARTER",
+        "SIMULATION  /  FX  /  REENTRY  /  COMMUNITY FLAGSHIP"
+    ]
+    let looks: [str; 3] = [
+        "LOOK // editorial_print  ·  OFFICIAL FILM",
+        "LOOK // crimson_halation  ·  OFFICIAL FILM",
+        "LOOK // neon_dark  ·  COMMUNITY FILM"
+    ]
+    let ki = k.to_u64()
+    display(mut v, mut stage, "film_title_red", titles[ki], 60.0, 338.0, 82.0, fade(RED, 0.9), -0.02)
+    display(mut v, mut stage, "film_title", titles[ki], 56.0, 334.0, 82.0, INK, -0.02)
+    txt(mut v, mut stage, "film_id", ids[ki], 60.0, 428.0, 12.0, FONT_MONO, fade(HOT, 0.95))
+    txt(mut v, mut stage, "film_sum", summaries[ki], 60.0, 452.0, 11.2, FONT_MONO, fade(INK, 0.9))
+    txt(mut v, mut stage, "film_tags", tags[ki], 60.0, 478.0, 9.5, FONT_MONO, fade(ACCENT, 0.9))
+    txt(mut v, mut stage, "film_look", looks[ki], 60.0, 496.0, 9.2, FONT_MONO, fade(ACCENT, 0.9))
+    // GET IT chip.
+    let chip_a = 0.75 + 0.25 * pulse(t, 4.0)
+    box(mut v, "film_chip", 760.0, 436.0, 144.0, 34.0, fade(RED, 0.22 * chip_a), fade(RED, 0.9), 1.0)
+    txt(mut v, mut stage, "film_chip_t", "GET IT  >", 782.0, 445.0, 12.0, FONT_MONO, fade(INK, 0.96))
+    // Progress ticks.
+    for i in 0..3u64 {
+        let on = i == ki
+        box(mut v, "film_tick$i", 60.0 + i.to_f32() * 26.0, 514.0, 18.0, 3.0, if on { fade(HOT, 0.95) } else { fade(RED, 0.35) }, ui.Color.clear(), 0.0)
+    }
+    end_layer(mut stage, v)
+}
+
+priv fn draw_stack(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    let b18 = bar_s(B_STACK)
+    let a = ramp_s(t, b18 + 0.05, 0.45)
+    let xf = bloodshot.gpu.LayerTransform { opacity: a, ty: (1.0 - ease_out(ramp_s(t, b18 + 0.05, 0.6))) * 16.0 }
+    layer(mut stage, v, xf)
+    kicker_pair(mut v, mut stage, "stack", "[ THE STACK ]", "PULL THE PACKAGE // COPY THE LOOK", 676.0)
+    display(mut v, mut stage, "stack_title", "THE STACK", 56.0, 86.0, 64.0, INK, -0.02)
+    txt(mut v, mut stage, "stack_sub", "PACKAGES  /  LOOKS  /  GUIDES  /  SKILL", 60.0, 160.0, 11.0, FONT_MONO, fade(HOT, 0.95))
+
+    // Left: dependency tree terminal.
+    box(mut v, "stack_term_bg", 56.0, 188.0, 420.0, 292.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.86), fade(RED, 0.5), 1.0)
+    box(mut v, "stack_term_bar", 56.0, 188.0, 420.0, 22.0, fade(RED, 0.18), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "stack_term_title", "bloodbank info film/orbital-decay", 68.0, 193.0, 10.0, FONT_MONO, fade(INK, 0.85))
+    let tree: [str; 9] = [
+        "film/orbital-decay",
+        "  |-- package/abi",
+        "  |-- package/ui",
+        "  |-- package/audio",
+        "  |-- package/timeline",
+        "  |-- package/materials",
+        "  |     `-- package/noise",
+        "  `-- package/motion",
+        "  + bundled by the clone"
+    ]
+    for i in 0..9u64 {
+        let s = typed(tree[i], t, b18 + 0.35 + i.to_f32() * 0.16, 34.0)
+        if s.len > 0 {
+            let ink = if i == 0u64 { fade(HOT, 0.96) } else if i == 8u64 { fade(ACCENT, 0.9) } else { fade(INK, 0.82) }
+            txt(mut v, mut stage, "stack_tree$i", s, 68.0, 222.0 + i.to_f32() * 21.0, 11.0, FONT_MONO, ink)
+        }
+    }
+    txt(mut v, mut stage, "stack_cmd", "$ blood pkg add audio --caps Fs", 68.0, 440.0, 10.5, FONT_MONO, fade(INK, 0.78))
+    txt(mut v, mut stage, "stack_cmd2", "$ blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb", 68.0, 458.0, 8.0, FONT_MONO, fade(DIM, 0.95))
+
+    // Right: the six CinemaGrade looks.
+    let look_names: [str; 6] = ["apple_dark", "crimson_cinema", "crimson_halation", "editorial_print", "neon_dark", "studio_neutral"]
+    let look_bg: [ui.Color; 6] = [
+        ui.Color.srgb(11u8, 14u8, 19u8, 1.0), ui.Color.srgb(26u8, 5u8, 8u8, 1.0), ui.Color.srgb(18u8, 2u8, 4u8, 1.0),
+        ui.Color.srgb(224u8, 220u8, 209u8, 1.0), ui.Color.srgb(5u8, 7u8, 12u8, 1.0), ui.Color.srgb(42u8, 42u8, 44u8, 1.0)
+    ]
+    let look_fg: [ui.Color; 6] = [
+        ui.Color.srgb(155u8, 180u8, 208u8, 1.0), ui.Color.srgb(224u8, 32u8, 30u8, 1.0), ui.Color.srgb(251u8, 152u8, 144u8, 1.0),
+        ui.Color.srgb(26u8, 26u8, 26u8, 1.0), ui.Color.srgb(90u8, 209u8, 255u8, 1.0), ui.Color.srgb(232u8, 232u8, 232u8, 1.0)
+    ]
+    let sel = ((t - b18) * 2.2).to_u32() % 6u32
+    for i in 0..6u64 {
+        let col = i % 2u64
+        let row = i / 2u64
+        let lx = 500.0 + col.to_f32() * 204.0
+        let ly = 188.0 + row.to_f32() * 96.0
+        let on = i.to_u32() == sel
+        box(mut v, "look_bg$i", lx, ly, 192.0, 82.0, look_bg[i], if on { fade(HOT, 0.95) } else { fade(RED, 0.38) }, if on { 2.0 } else { 1.0 })
+        box(mut v, "look_swatch$i", lx + 10.0, ly + 12.0, 42.0, 42.0, look_fg[i], ui.Color.clear(), 0.0)
+        txt(mut v, mut stage, "look_name$i", look_names[i], lx + 62.0, ly + 14.0, 11.0, FONT_MONO, if i == 3u64 { fade(BLACK, 0.92) } else { fade(INK, 0.94) })
+        txt(mut v, mut stage, "look_tag$i", "CinemaGrade", lx + 62.0, ly + 35.0, 9.0, FONT_MONO, if i == 3u64 { fade(BLACK, 0.78) } else { fade(DIM, 0.95) })
+    }
+    txt(mut v, mut stage, "stack_foot", "READ THE GUIDES  //  COPY THE LOOK  //  PULL THE PACKAGE", 60.0, 500.0, 10.5, FONT_MONO, fade(INK, 0.72))
+    txt(mut v, mut stage, "stack_foot2", "EVERYTHING BUNDLED", 776.0, 500.0, 9.0, FONT_MONO, fade(HOT, 0.9))
+    end_layer(mut stage, v)
+}
+
+priv fn draw_get(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    let b22 = bar_s(B_GET)
+    let a = ramp_s(t, b22 + 0.05, 0.4)
+    let xf = bloodshot.gpu.LayerTransform { opacity: a, ty: (1.0 - ease_out(ramp_s(t, b22 + 0.05, 0.55))) * 16.0 }
+    layer(mut stage, v, xf)
+    kicker_pair(mut v, mut stage, "get", "[ GET IT ]", "ONE LINE // NO FRICTION", 724.0)
+    display(mut v, mut stage, "get_title", "ONE LINE.", 56.0, 88.0, 72.0, INK, -0.02)
+    display(mut v, mut stage, "get_title2", "NO FRICTION.", 56.0, 158.0, 72.0, fade(RED, 0.95), -0.02)
+
+    // Terminal window.
+    box(mut v, "get_term_bg", 56.0, 244.0, 560.0, 240.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.88), fade(RED, 0.55), 1.0)
+    box(mut v, "get_term_bar", 56.0, 244.0, 560.0, 22.0, fade(RED, 0.18), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "get_term_title", "bloodbank // companion CLI", 68.0, 249.0, 10.0, FONT_MONO, fade(INK, 0.85))
+    let lines: [str; 7] = [
+        "$ bloodbank search \"path trace\"",
+        "  film/celadon   A turned ceramic cup, path-traced in 160 lines.",
+        "$ bloodbank get film/celadon",
+        "  > git clone https://github.com/anomalyco/bloodshot",
+        "  > ./scripts/bloodshot setup",
+        "  > ./scripts/bloodshot render celadon",
+        "  [####################] INSTALLED // ON THE SHELF"
+    ]
+    for i in 0..7u64 {
+        let s = typed(lines[i], t, b22 + 0.35 + i.to_f32() * 0.22, 42.0)
+        if s.len > 0 {
+            let ink = if i == 0u64 || i == 2u64 { fade(HOT, 0.96) } else if i == 6u64 { fade(ACCENT, 0.95) } else { fade(INK, 0.84) }
+            txt(mut v, mut stage, "get_ln$i", s, 68.0, 278.0 + i.to_f32() * 24.0, 10.5, FONT_MONO, ink)
+        }
+    }
+
+    // Right: what the shelf hands you.
+    box(mut v, "get_side_bg", 640.0, 244.0, 264.0, 240.0, ui.Color.srgb(8u8, 8u8, 11u8, 0.82), fade(RED, 0.42), 1.0)
+    txt(mut v, mut stage, "get_side_t", "WHAT YOU GET", 656.0, 257.0, 10.0, FONT_MONO, fade(ACCENT, 0.95))
+    let kn: [str; 5] = ["FILMS", "PACKAGES", "LOOKS", "GUIDES", "SKILL"]
+    let kd: [str; 5] = [
+        "code-first films, ready to render",
+        "pull a module, the stack follows",
+        "CinemaGrade — copy the grade",
+        "the craft, written by makers",
+        "agent docs that direct the film"
+    ]
+    for i in 0..5u64 {
+        let ky = 282.0 + i.to_f32() * 34.0
+        display(mut v, mut stage, "get_side_n$i", kn[i], 656.0, ky, 15.0, HOT, -0.02)
+        txt(mut v, mut stage, "get_side_d$i", kd[i], 656.0, ky + 16.0, 7.4, FONT_MONO, fade(INK, 0.72))
+    }
+    txt(mut v, mut stage, "get_side_f", "search / info / get / export / stats", 656.0, 464.0, 7.6, FONT_MONO, fade(DIM, 0.95))
+    end_layer(mut stage, v)
+
+    txt(mut v, mut stage, "get_foot", "CLONE.  SETUP.  RENDER.  OR JUST COPY THE ONE-LINER.", 60.0, 504.0, 10.5, FONT_MONO, fade(INK, 0.72))
+    txt(mut v, mut stage, "get_url", "bloodbank.top", 756.0, 504.0, 10.5, FONT_MONO, fade(HOT, 0.95))
+}
+
+priv fn draw_guides(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    let b26 = bar_s(B_GUIDES)
+    let a = ramp_s(t, b26 + 0.05, 0.45)
+    let xf = bloodshot.gpu.LayerTransform { opacity: a, ty: (1.0 - ease_out(ramp_s(t, b26 + 0.05, 0.55))) * 12.0 }
+    layer(mut stage, v, xf)
+    kicker_pair(mut v, mut stage, "guides", "[ THE GUIDES ]", "READ THE FIELD NOTES // LEARN THE CRAFT", 652.0)
+    display(mut v, mut stage, "g_title", "THE CRAFT, WRITTEN DOWN.", 56.0, 82.0, 46.0, INK, -0.02)
+
+    // Contents panel.
+    box(mut v, "g_toc", 56.0, 150.0, 252.0, 322.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.88), fade(RED, 0.5), 1.0)
+    box(mut v, "g_toc_bar", 56.0, 150.0, 252.0, 22.0, fade(RED, 0.18), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "g_toc_t", "CONTENTS // GUIDES", 68.0, 155.0, 8.6, FONT_MONO, fade(INK, 0.88))
+    let gs: [str; 9] = [
+        "Camera, focus and shutter",
+        "Light a shape, then a finish",
+        "Give the surface a scale",
+        "Put the sound on the cause",
+        "Record the action once",
+        "Make the consequence readable",
+        "Verify the scene",
+        "From an edit to a picture",
+        "Write your first film"
+    ]
+    for i in 0..9u64 {
+        let gy = 184.0 + i.to_f32() * 21.0
+        if i == 1u64 {
+            box(mut v, "g_toc_sel", 64.0, gy - 3.0, 236.0, 18.0, fade(RED, 0.22), fade(RED, 0.55), 1.0)
+            box(mut v, "g_toc_selbar", 64.0, gy - 3.0, 2.0, 18.0, fade(HOT, 0.95), ui.Color.clear(), 0.0)
+        }
+        let gink = if i == 1u64 { fade(HOT, 0.96) } else { fade(INK, 0.78) }
+        txt(mut v, mut stage, "g_toc_i$i", gs[i], 76.0, gy, 8.4, FONT_MONO, gink)
+    }
+    box(mut v, "g_toc_div", 68.0, 378.0, 228.0, 1.0, fade(RED, 0.3), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "g_toc_also", "ALSO ON THE SHELF", 68.0, 386.0, 7.2, FONT_MONO, fade(ACCENT, 0.95))
+    txt(mut v, mut stage, "g_toc_skill", "SKILL // bloodshot", 68.0, 402.0, 8.8, FONT_MONO, fade(HOT, 0.96))
+    txt(mut v, mut stage, "g_toc_skill2", "agent docs that direct, write and check", 68.0, 416.0, 7.2, FONT_MONO, fade(DIM, 0.95))
+    txt(mut v, mut stage, "g_toc_note", "EVERY GUIDE IS A LISTING", 68.0, 440.0, 7.0, FONT_MONO, fade(DIM, 0.85))
+
+    // Article panel: the guide reader.
+    box(mut v, "g_art", 322.0, 150.0, 582.0, 322.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.88), fade(RED, 0.5), 1.0)
+    box(mut v, "g_art_bar", 322.0, 150.0, 582.0, 22.0, fade(RED, 0.18), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "g_art_t", "GUIDE READER // LIGHT A SHAPE, THEN A FINISH", 334.0, 155.0, 8.6, FONT_MONO, fade(INK, 0.88))
+    display(mut v, mut stage, "g_h1", "START WITH A BROAD KEY", 338.0, 182.0, 21.0, INK, -0.02)
+    let p1a = "A plain material and a floor. Add a card only where"
+    let p1b = "the outline vanishes — light the shape, then the finish."
+    let p1b_at = b26 + 0.45 + p1a.len.to_f32() / 90.0 + 0.03
+    let s1a = typed(p1a, t, b26 + 0.45, 90.0)
+    let s1b = typed(p1b, t, p1b_at, 90.0)
+    txt(mut v, mut stage, "g_p1a", s1a, 338.0, 216.0, 9.2, FONT_MONO, fade(INK, 0.86))
+    txt(mut v, mut stage, "g_p1b", s1b, 338.0, 230.0, 9.2, FONT_MONO, fade(INK, 0.86))
+    display(mut v, mut stage, "g_h2", "THEN GIVE IT A FINISH", 338.0, 262.0, 21.0, INK, -0.02)
+    let p2a = "A nick needs geometry, a dent bends a reflected stripe,"
+    let p2b = "a pore changes the highlight width. Give the surface a scale."
+    let p2a_at = p1b_at + p1b.len.to_f32() / 90.0 + 0.08
+    let p2b_at = p2a_at + p2a.len.to_f32() / 90.0 + 0.03
+    let s2a = typed(p2a, t, p2a_at, 90.0)
+    let s2b = typed(p2b, t, p2b_at, 90.0)
+    txt(mut v, mut stage, "g_p2a", s2a, 338.0, 296.0, 9.2, FONT_MONO, fade(INK, 0.86))
+    txt(mut v, mut stage, "g_p2b", s2b, 338.0, 310.0, 9.2, FONT_MONO, fade(INK, 0.86))
+
+    let code_at = p2b_at + p2b.len.to_f32() / 90.0 + 0.18
+    box(mut v, "g_code_bg", 338.0, 332.0, 550.0, 44.0, ui.Color.srgb(10u8, 10u8, 14u8, 0.95), fade(RED, 0.38), 1.0)
+    let code = "stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.crimson_halation())"
+    let scode = typed(code, t, code_at, 80.0)
+    txt(mut v, mut stage, "g_code", scode, 346.0, 340.0, 9.0, FONT_MONO, fade(HOT, 0.95))
+    let cmt_at = code_at + code.len.to_f32() / 80.0 + 0.08
+    let cmt = typed("// copy the grade into your film — the look is a single line", t, cmt_at, 90.0)
+    txt(mut v, mut stage, "g_code_cmt", cmt, 346.0, 356.0, 7.6, FONT_MONO, fade(DIM, 0.95))
+    let meta_at = code_at + code.len.to_f32() / 80.0 + 0.42
+    let meta = typed("GFM TABLES  //  FENCED CODE  //  QUOTES  //  LINKS", t, meta_at, 90.0)
+    txt(mut v, mut stage, "g_meta", meta, 338.0, 392.0, 7.6, FONT_MONO, fade(ACCENT, 0.95))
+    display(mut v, mut stage, "g_cta", "READ IT ON THE PAGE.", 338.0, 414.0, 15.0, INK, -0.02)
+    txt(mut v, mut stage, "g_cta2", "Guide listings render their full reference text right on the shelf.", 338.0, 440.0, 7.4, FONT_MONO, fade(DIM, 0.95))
+    end_layer(mut stage, v)
+
+    txt(mut v, mut stage, "g_foot", "FILMS TEACH.  GUIDES EXPLAIN.  THE SKILL DIRECTS.", 60.0, 504.0, 10.5, FONT_MONO, fade(INK, 0.72))
+    txt(mut v, mut stage, "g_foot2", "THE SHELF TEACHES BACK", 760.0, 504.0, 9.0, FONT_MONO, fade(HOT, 0.95))
+}
+
+priv fn draw_publish(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    let b30 = bar_s(B_PUBLISH)
+    let a = ramp_s(t, b30 + 0.05, 0.4)
+    let xf = bloodshot.gpu.LayerTransform { opacity: a, ty: (1.0 - ease_out(ramp_s(t, b30 + 0.05, 0.55))) * 16.0 }
+    layer(mut stage, v, xf)
+    kicker_pair(mut v, mut stage, "publish", "[ PUBLISH ]", "NO ACCOUNTS // NO FRICTION", 736.0)
+    display(mut v, mut stage, "pub_title", "PUBLISH TO THE SHELF", 56.0, 86.0, 58.0, INK, -0.02)
+    txt(mut v, mut stage, "pub_sub", "A GIT-BACKED CATALOG. A LIVE D1 INDEX. A SINGLE FORM.", 60.0, 152.0, 11.0, FONT_MONO, fade(HOT, 0.95))
+
+    // Left: publish form mock.
+    box(mut v, "pub_form_bg", 56.0, 184.0, 430.0, 300.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.88), fade(RED, 0.5), 1.0)
+    box(mut v, "pub_form_bar", 56.0, 184.0, 430.0, 22.0, fade(RED, 0.18), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "pub_form_title", "PUBLISH A LISTING", 68.0, 189.0, 10.0, FONT_MONO, fade(INK, 0.85))
+    let fields: [str; 4] = ["TITLE", "TYPE", "TAGS", "INSTALL"]
+    let values: [str; 4] = ["NIGHT FERRY", "film", "noir, starter, neon", "blood pkg add audio --caps Fs"]
+    for i in 0..4u64 {
+        let fy = 222.0 + i.to_f32() * 46.0
+        txt(mut v, mut stage, "pub_f$i", fields[i], 68.0, fy, 9.0, FONT_MONO, fade(ACCENT, 0.9))
+        box(mut v, "pub_in$i", 68.0, fy + 14.0, 406.0, 24.0, ui.Color.srgb(12u8, 12u8, 16u8, 0.9), fade(RED, 0.32), 1.0)
+        let val = if i == 0u64 { typed(values[i], t, b30 + 0.6, 18.0) } else { values[i] }
+        txt(mut v, mut stage, "pub_v$i", val, 76.0, fy + 18.0, 10.0, FONT_MONO, fade(INK, 0.9))
+    }
+    let btn_a = 0.7 + 0.3 * pulse(t, 4.0)
+    box(mut v, "pub_btn", 68.0, 424.0, 190.0, 36.0, fade(RED, 0.28 * btn_a), fade(RED, 0.95), 1.0)
+    txt(mut v, mut stage, "pub_btn_t", "PUBLISH LISTING  >", 84.0, 434.0, 11.0, FONT_MONO, fade(INK, 0.96))
+    txt(mut v, mut stage, "pub_btn_note", "TURNSTILE  /  RATE LIMITS  /  CSP", 276.0, 436.0, 8.5, FONT_MONO, fade(DIM, 0.9))
+
+    // Right: architecture terminal.
+    box(mut v, "pub_arch_bg", 510.0, 184.0, 394.0, 300.0, ui.Color.srgb(5u8, 5u8, 8u8, 0.86), fade(RED, 0.5), 1.0)
+    box(mut v, "pub_arch_bar", 510.0, 184.0, 394.0, 22.0, fade(RED, 0.18), ui.Color.clear(), 0.0)
+    txt(mut v, mut stage, "pub_arch_title", "WHERE PUBLISHED THINGS LIVE", 522.0, 189.0, 10.0, FONT_MONO, fade(INK, 0.85))
+    let arch: [str; 8] = [
+        "catalog/*.json  -->  seed.sql  -->  D1  -->  /api/items",
+        "      ^                                      |",
+        "      +------ export:community <------------+",
+        "public SPA  <--  Pages Functions  <--  Cloudflare Pages",
+        "",
+        "OWNER TOKEN  ->  EDIT / DELETE",
+        "TURNSTILE  +  RATE LIMITS  +  CSP",
+        "GIT-BACKED  /  D1  /  R2-READY"
+    ]
+    for i in 0..8u64 {
+        let s = typed(arch[i], t, b30 + 0.45 + i.to_f32() * 0.18, 40.0)
+        if s.len > 0 {
+            let ink = if i == 0u64 { fade(HOT, 0.95) } else if i >= 5u64 { fade(ACCENT, 0.9) } else { fade(INK, 0.82) }
+            txt(mut v, mut stage, "pub_arch$i", s, 522.0, 222.0 + i.to_f32() * 26.0, 9.5, FONT_MONO, ink)
+        }
+    }
+    end_layer(mut stage, v)
+    txt(mut v, mut stage, "pub_foot", "YOUR WORK. ON THE SHELF.", 60.0, 504.0, 10.5, FONT_MONO, fade(INK, 0.72))
+    txt(mut v, mut stage, "pub_url", "bloodbank.top", 756.0, 504.0, 10.5, FONT_MONO, fade(HOT, 0.95))
+}
+
+priv fn draw_finale(r: Showcase, t_ns: u64, t: f32, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    let b34 = bar_s(B_FINALE)
+    let end = bar_s(B_END)
+    let a = ramp_s(t, b34 + 0.05, 0.45) * (1.0 - ramp_s(t, end - 0.85, 0.45))
+    let fresh = 1.0 - ease_out(ramp_s(t, b34 + 0.05, 0.8))
+    let xf = bloodshot.gpu.LayerTransform {
+        opacity: a
+        sx: 1.0 + 0.035 * fresh
+        sy: 1.0 + 0.035 * fresh
+        anchor_x: 480.0, anchor_y: 270.0
+    }
+    layer(mut stage, v, xf)
+    kicker_pair(mut v, mut stage, "fin", "[ END OF TRANSMISSION ]", "BLOODBANK // THE SHELF IS OPEN", 676.0)
+
+    let tw = display_w("BLOODBANK", 148.0, -0.025)
+    let tx = (W - tw) * 0.5
+    display(mut v, mut stage, "fin_title_red", "BLOODBANK", tx + 6.0, 176.0, 148.0, fade(RED, 0.95), -0.025)
+    display(mut v, mut stage, "fin_title", "BLOODBANK", tx, 170.0, 148.0, INK, -0.025)
+    // Red ink streaks across the wordmark.
+    for i in 0..5u64 {
+        let yy = 196.0 + i.to_f32() * 23.0
+        box(mut v, "fin_streak$i", tx + 12.0 + i.to_f32() * 8.0, yy, tw - 24.0 - i.to_f32() * 16.0, 2.0, fade(RED, 0.55), ui.Color.clear(), 0.0)
+    }
+    end_layer(mut stage, v)
+    // The bottom block sits outside the zoom layer so it stays pinned while the wordmark pushes in.
+    txt_loose(mut v, mut stage, "fin_sub", "THE COMMUNITY SHELF FOR BLOODSHOT", 60.0, 352.0, 16.0, FONT_MONO, fade(HOT, 0.96), 0.08)
+    txt(mut v, mut stage, "fin_url", "https://bloodbank.top", 60.0, 392.0, 20.0, FONT_MONO, fade(INK, 0.95))
+    txt(mut v, mut stage, "fin_tags", "FILMS  /  PACKAGES  /  LOOKS  /  GUIDES  /  SKILL", 60.0, 430.0, 11.0, FONT_MONO, fade(ACCENT, 0.95))
+    txt(mut v, mut stage, "fin_foot", "SEARCH.  COPY.  INSTALL.  PUBLISH.", 60.0, 492.0, 10.5, FONT_MONO, fade(INK, 0.72))
+    txt(mut v, mut stage, "fin_end", "END OF TRANSMISSION", 720.0, 492.0, 10.5, FONT_MONO, fade(RED, 0.9))
+}
+
+// Scanlines: a thin top layer over everything.
+priv fn draw_scanlines(mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>, t: f32) {
+    let xf = bloodshot.gpu.LayerTransform { opacity: 0.55 }
+    layer(mut stage, v, xf)
+    for i in 0..60u64 {
+        let y = i.to_f32() * 9.0 + (t * 6.0) % 9.0
+        box(mut v, "scan$i", 0.0, y, W, 1.0, ui.Color.srgb(0u8, 0u8, 0u8, 0.16), ui.Color.clear(), 0.0)
+    }
+    end_layer(mut stage, v)
+}
+
+// ── Rig / Painter ───────────────────────────────────────────────────────────────────────────────
+@derive(Copy)
+pub struct Showcase {}
+
+impl bloodshot.Painter for Showcase {
+    fn draw(r: Showcase, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t_ns = sample.t_ns
+        let t = bloodshot.secs(t_ns)
+        let root_st = v.style(ui.Style { bg: .Some(GROUND) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            let base = bloodshot.gpu.CinemaGrade.crimson_cinema()
+            let grade = bloodshot.gpu.CinemaGrade {
+                agx_ocio: true, grain: 0.026, grain_size_px: 1.7, grain_chroma: 0.34
+                anamorphic_stretch: 1.8, bloom_intensity: 0.30, halation_intensity: 0.48
+                ca_px: 0.65, vignette: 0.30, ..base
+            }.with_grain_frame(sample.frame, 0)
+            stage.set_cinema_grade(grade)
+            draw_base(r, t_ns, t, mut stage)
+            let b4 = bar_ns(B_SHELF)
+            let b8 = bar_ns(B_BROWSE)
+            let b12 = bar_ns(B_FILMS)
+            let b18 = bar_ns(B_STACK)
+            let b22 = bar_ns(B_GET)
+            let b26 = bar_ns(B_GUIDES)
+            let b30 = bar_ns(B_PUBLISH)
+            let b34 = bar_ns(B_FINALE)
+            if t_ns < b4 { draw_boot(r, t_ns, t, mut stage, mut v) }
+            else if t_ns < b8 { draw_shelf(r, t_ns, t, mut stage, mut v) }
+            else if t_ns < b12 { draw_browse(r, t_ns, t, mut stage, mut v) }
+            else if t_ns < b18 { draw_films(r, t_ns, t, mut stage, mut v) }
+            else if t_ns < b22 { draw_stack(r, t_ns, t, mut stage, mut v) }
+            else if t_ns < b26 { draw_get(r, t_ns, t, mut stage, mut v) }
+            else if t_ns < b30 { draw_guides(r, t_ns, t, mut stage, mut v) }
+            else if t_ns < b34 { draw_publish(r, t_ns, t, mut stage, mut v) }
+            else { draw_finale(r, t_ns, t, mut stage, mut v) }
+            draw_scanlines(mut stage, mut v, t)
+        }
+    }
+}
+
+// ── Scene / CLI ─────────────────────────────────────────────────────────────────────────────────
+priv fn film() -> bloodshot.Scene<Showcase> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let wav = "target/bloodbank_showcase.wav"
+    build_audio(wav)?
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Boot")
+    seq.seek(bar_ns(B_SHELF))
+    let _ = seq.beat("The Shelf")
+    seq.seek(bar_ns(B_BROWSE))
+    let _ = seq.beat("Browse")
+    seq.seek(bar_ns(B_FILMS))
+    let _ = seq.beat("Films")
+    seq.seek(bar_ns(B_STACK))
+    let _ = seq.beat("The Stack")
+    seq.seek(bar_ns(B_GET))
+    let _ = seq.beat("Get It")
+    seq.seek(bar_ns(B_GUIDES))
+    let _ = seq.beat("The Guides")
+    seq.seek(bar_ns(B_PUBLISH))
+    let _ = seq.beat("Publish")
+    seq.seek(bar_ns(B_FINALE))
+    let _ = seq.beat("Finale")
+    seq.seek(DURATION_NS)
+    let spec = bloodshot.CanvasSpec {
+        shutter_samples: bloodshot.SubSamples(4u8), ..bloodshot.CanvasSpec.hd1080p60()
+    }
+    bloodshot.Scene<Showcase> {
+        title: "BloodBank // The Red Shelf", duration_ns: DURATION_NS, rig: Showcase {}
+        spec, tl: seq.compile_timeline()?, audio: [bloodshot.AudioClip.single(wav)]
+        fonts: [
+            bloodshot.FontSpec { slot: FONT_DISPLAY, spec: "assets/fonts/anton.ttf" }
+            bloodshot.FontSpec { slot: FONT_MONO, spec: "assets/fonts/ibm-plex-mono-400.ttf" }
+            bloodshot.FontSpec { slot: FONT_LABEL, spec: "assets/fonts/openmono-brand-700.ttf" }
+        ]
+        images: [
+            bloodshot.ImageSpec { slot: 1u32, path: "/Users/rbalage/CODE/BLOODBANK/public/previews/film-celadon.jpg" }
+            bloodshot.ImageSpec { slot: 2u32, path: "/Users/rbalage/CODE/BLOODBANK/public/previews/film-copper-relay.jpg" }
+            bloodshot.ImageSpec { slot: 3u32, path: "/Users/rbalage/CODE/BLOODBANK/public/previews/film-orbital-decay.jpg" }
+        ]
+        cuts: [
+            bar_ns(B_SHELF), bar_ns(B_BROWSE), bar_ns(B_FILMS), bar_ns(B_STACK), bar_ns(B_GET),
+            bar_ns(B_GUIDES), bar_ns(B_PUBLISH), bar_ns(B_FINALE)
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let scene = film()?
+                bloodshot.run_scene_cli(scene, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("BloodBank Showcase: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}
