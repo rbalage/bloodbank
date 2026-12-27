@@ -9,7 +9,8 @@ This repository is **the project description and the library data**. The BloodBa
 ```
 catalog/
   film/celadon.json          one listing per file — film, package, skill, preset or guide
-  film/celadon.json + guide/lighting.md   guides carry their reading text as Markdown beside the JSON
+  guide/lighting.md          guides carry their reading text as Markdown beside the JSON
+  skill/bloodshot.md         the skill carries its SKILL.md as Markdown beside the JSON
   index.json                 generated list of ids
 previews/
   film-celadon.jpg           preview stills referenced by `"image": "/previews/…"`
@@ -30,7 +31,7 @@ A listing's file path is its id: `catalog/film/celadon.json` ↔ `film/celadon`.
 | `look` | poster palette when there is no image: `apple_dark`, `crimson_halation`, `crimson_cinema`, `editorial_print`, `neon_dark`, `studio_neutral` |
 | `image` | optional preview: `/previews/<file>` from this repo, or an absolute URL |
 
-Guide listings (`catalog/guide/<slug>.json`) may have a Markdown file with the same slug next to them (`catalog/guide/<slug>.md`). The app renders that as the readable guide on the listing page.
+Guide listings (`catalog/guide/<slug>.json`) and the skill (`catalog/skill/bloodshot.json`) carry a Markdown file with the same slug next to them: the guide text (`catalog/guide/<slug>.md`, from Bloodshot's `skills/bloodshot/references/`) or `SKILL.md` (`catalog/skill/bloodshot.md`). The app renders that as readable text on the listing page — guides as a reader-first page, the skill below its normal product page.
 
 ## Add or fix a listing (pull request)
 
