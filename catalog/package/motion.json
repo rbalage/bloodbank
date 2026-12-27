@@ -1,0 +1,29 @@
+{
+  "id": "package/motion",
+  "type": "package",
+  "name": "motion — easing and springs",
+  "summary": "Zero-FFI motion primitives reusable across UI, terminal apps, games and WASM: easings, springs, flow.",
+  "description": "Named easings, spring solvers and flow helpers with no dependencies and no unsafe code; every file is namespace `motion`.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.0.23",
+  "license": "MIT",
+  "tags": [
+    "motion",
+    "easing",
+    "spring",
+    "animation"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/blood",
+    "path": "pkg/motion"
+  },
+  "install": "blood pkg add motion",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

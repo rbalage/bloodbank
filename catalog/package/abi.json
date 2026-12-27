@@ -1,0 +1,30 @@
+{
+  "id": "package/abi",
+  "type": "package",
+  "name": "abi — C, Metal, WGSL and HLSL ABI bridge",
+  "summary": "Layout calculation and prototype/header generation for C11, Metal, WGSL and HLSL via `@derive(abi.C, abi.Metal, abi.Wgsl, abi.Hlsl)`. Pure Blood (`caps: []`, no C sources).",
+  "description": "Layout math, crossing checks, C11 layout, naming, prototypes and header emission, shader buffer declarations.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.0.23",
+  "license": "MIT",
+  "tags": [
+    "abi",
+    "ffi",
+    "c",
+    "metal",
+    "codegen"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/blood",
+    "path": "pkg/abi"
+  },
+  "install": "blood pkg add abi",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

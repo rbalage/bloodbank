@@ -1,0 +1,29 @@
+{
+  "id": "package/timeline",
+  "type": "package",
+  "name": "timeline — nanosecond timebase and edit clock",
+  "summary": "Deterministic nanosecond timebase and edit-clock primitives in pure Blood — no capabilities, no FFI, no UI or motion types.",
+  "description": "The clock under the NLE: nanosecond ranges, edit clocks and time conversion with no dependencies.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.0.23",
+  "license": "MIT",
+  "tags": [
+    "timeline",
+    "time",
+    "editing",
+    "nanoseconds"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/blood",
+    "path": "pkg/timeline"
+  },
+  "install": "blood pkg add timeline",
+  "look": "studio_neutral",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

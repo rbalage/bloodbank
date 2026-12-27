@@ -1,0 +1,29 @@
+{
+  "id": "preset/neon-dark",
+  "type": "preset",
+  "name": "neon_dark — CinemaGrade look",
+  "summary": "Electric highlights over cool black: wide anamorphic streaks and a tight luminous core.",
+  "description": "Pyramid bloom, `anamorphic_stretch: 3.5`, `bloom_intensity: 0.72`, `halation_intensity: 0.07`, `ca_px: 0.6`, `vignette: 0.32`, `grain: 0.008`, ambient `rgb(9,14,27)`.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "grade",
+    "cinemagrade",
+    "look",
+    "anamorphic"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "src/shading/grade/cinema.blood"
+  },
+  "install": "stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.neon_dark())",
+  "look": "neon_dark",
+  "status": "published",
+  "created_at": "2026-12-26T19:21:48-08:00",
+  "updated_at": "2026-12-26T19:21:48-08:00"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "package/ui",
+  "type": "package",
+  "name": "ui — native desktop windows on the GPU",
+  "summary": "Native desktop UI in Blood: layout, text, controls, keyboard, screen reader support and animation on the GPU.",
+  "description": "Describe a window in a `draw` function and change state in an `on` function. Layout, text shaping, IME, a11y, themes and tokens.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.0.23",
+  "license": "MIT",
+  "tags": [
+    "ui",
+    "desktop",
+    "accessibility",
+    "gpu"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/blood",
+    "path": "pkg/ui"
+  },
+  "install": "blood pkg add ui",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

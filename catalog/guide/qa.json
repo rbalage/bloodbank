@@ -1,0 +1,29 @@
+{
+  "id": "guide/qa",
+  "type": "guide",
+  "name": "Verify the scene, then inspect the delivery",
+  "summary": "A layout check, a shuttered picture and the decoded movie answer different questions — keep each proof at a fresh path.",
+  "description": "A layout check, a shuttered picture and the decoded movie answer different questions. Keep the approved cut and write each new proof to a fresh path.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "qa",
+    "verify",
+    "delivery",
+    "checks"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/qa.md"
+  },
+  "install": "https://github.com/anomalyco/bloodshot/blob/dev/skills/bloodshot/references/qa.md",
+  "look": "studio_neutral",
+  "status": "published",
+  "created_at": "2026-12-26T21:43:37-08:00",
+  "updated_at": "2026-12-26T21:43:37-08:00"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "guide/iteration",
+  "type": "guide",
+  "name": "From an edit to a picture",
+  "summary": "Lock reference, frame, seed and camera; predict one difference and pick the cheapest observation that could prove you wrong.",
+  "description": "Lock the reference, frame, seed and camera. Predict one difference. Pick the cheapest observation that could prove you wrong.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "iteration",
+    "workflow",
+    "catalog",
+    "params"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/iteration.md"
+  },
+  "install": "https://github.com/anomalyco/bloodshot/blob/dev/skills/bloodshot/references/iteration.md",
+  "look": "studio_neutral",
+  "status": "published",
+  "created_at": "2026-12-26T14:47:53-08:00",
+  "updated_at": "2026-12-26T14:47:53-08:00"
+}

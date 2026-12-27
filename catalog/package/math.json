@@ -1,0 +1,29 @@
+{
+  "id": "package/math",
+  "type": "package",
+  "name": "math — vectors, matrices, quaternions, geometry",
+  "summary": "2D/3D vectors, column-major matrices, Hamilton quaternions, affine transforms and 3D geometry primitives, allocation-free.",
+  "description": "Vec2/Vec3/Vec4, column-major mats, quaternions, affine transforms, geometry primitives; verified with `@budget(max_heap_allocs: 0)`.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.0.23",
+  "license": "MIT",
+  "tags": [
+    "math",
+    "geometry",
+    "quaternion",
+    "linear-algebra"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/blood",
+    "path": "pkg/math"
+  },
+  "install": "blood pkg add math",
+  "look": "studio_neutral",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

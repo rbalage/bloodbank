@@ -1,0 +1,29 @@
+{
+  "id": "package/materials",
+  "type": "package",
+  "name": "materials — OpenPBR material catalog",
+  "summary": "A 20-material SI-metre OpenPBR 1.0 catalog with deterministic, seamless procedural surface recipes.",
+  "description": "Metals and coats, woods and stone, textiles, mineral and organic recipes. Depends downward only on `pkg/noise`; no renderer, filesystem or GPU imports.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.0.23",
+  "license": "MIT",
+  "tags": [
+    "materials",
+    "openpbr",
+    "procedural",
+    "textures"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/blood",
+    "path": "pkg/materials"
+  },
+  "install": "blood pkg add materials",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

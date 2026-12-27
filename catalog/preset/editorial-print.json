@@ -1,0 +1,29 @@
+{
+  "id": "preset/editorial-print",
+  "type": "preset",
+  "name": "editorial_print — CinemaGrade look",
+  "summary": "Printed-sheet editorial look: low bloom, heavy 35mm grain, warm paper ambient.",
+  "description": "`bloom_intensity: 0.06`, `halation_intensity: 0.05`, `vignette: 0.12`, `grain: 0.045`, ambient `rgb(30,27,23)` at v 0.45, radius 1.3.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "grade",
+    "cinemagrade",
+    "look",
+    "print"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "src/shading/grade/cinema.blood"
+  },
+  "install": "stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.editorial_print())",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-26T19:21:48-08:00",
+  "updated_at": "2026-12-26T19:21:48-08:00"
+}

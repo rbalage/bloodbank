@@ -1,0 +1,29 @@
+{
+  "id": "skill/bloodshot",
+  "type": "skill",
+  "name": "Bloodshot filmmaking skill",
+  "summary": "The agent skill for directing, writing, rendering and checking Bloodshot films in Blood.",
+  "description": "SKILL.md plus 17 reference chapters (direction, camera, lighting, materials, geometry, simulation, liquid, graphics, type effects, footage, acting, grade, sound, rendering, qa, iteration, engine) and runnable examples. Load it in your coding agent: `skills/bloodshot/SKILL.md`.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "agent",
+    "skill",
+    "filmmaking",
+    "workflow"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/SKILL.md"
+  },
+  "install": "git clone --depth 1 https://github.com/anomalyco/bloodshot",
+  "look": "crimson_halation",
+  "status": "published",
+  "created_at": "2026-12-26T14:47:53-08:00",
+  "updated_at": "2026-12-26T14:47:53-08:00"
+}

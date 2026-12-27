@@ -1,0 +1,29 @@
+{
+  "id": "package/noise",
+  "type": "package",
+  "name": "noise — deterministic procedural noise",
+  "summary": "Deterministic seeded procedural noise with analytic spatial derivatives, so fields can be warped and chained without finite differences.",
+  "description": "All functions are allocation-free and return analytic derivatives alongside values; pure Blood, `caps: []`, no FFI.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.0.23",
+  "license": "MIT",
+  "tags": [
+    "noise",
+    "procedural",
+    "sdf",
+    "derivatives"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/blood",
+    "path": "pkg/noise"
+  },
+  "install": "blood pkg add noise",
+  "look": "studio_neutral",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

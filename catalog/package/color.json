@@ -1,0 +1,30 @@
+{
+  "id": "package/color",
+  "type": "package",
+  "name": "color — zero-FFI color science",
+  "summary": "Pure-Blood color science: OKLCH, primaries, matrices, transfer curves, grading math and 3D LUTs, allocation-free and HDR-safe.",
+  "description": "Curve and matrix evaluation in f64, negative/HDR excursions preserved, cube LUT parsing, primaries and correction.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.0.23",
+  "license": "MIT",
+  "tags": [
+    "color",
+    "oklch",
+    "hdr",
+    "lut",
+    "agx"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/blood",
+    "path": "pkg/color"
+  },
+  "install": "blood pkg add color",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

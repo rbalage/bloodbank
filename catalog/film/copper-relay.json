@@ -1,0 +1,31 @@
+{
+  "id": "film/copper-relay",
+  "type": "film",
+  "name": "Copper Relay",
+  "summary": "Pin meets socket at 120 BPM — one contact drives the lamp and the sound, the minimal starter film.",
+  "description": "2.5 s 1080p60 starter that couples 2D motion graphics and synthesised audio on one BeatGrid: `grid.beat_ns(3)` places the pose and `grid.beat_s(3)` schedules the tick. Generates all of its own inputs and needs no external assets.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "2d",
+    "motion-graphics",
+    "audio",
+    "beat-grid",
+    "starter"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "src/examples/flagship/copper_relay.blood"
+  },
+  "install": "git clone --depth 1 https://github.com/anomalyco/bloodshot && cd bloodshot && ./scripts/bloodshot setup && ./scripts/bloodshot render copper_relay",
+  "look": "crimson_halation",
+  "image": "/previews/film-copper-relay.jpg",
+  "status": "published",
+  "created_at": "2026-12-26T21:43:37-08:00",
+  "updated_at": "2026-12-26T21:43:37-08:00"
+}

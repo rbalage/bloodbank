@@ -1,0 +1,29 @@
+{
+  "id": "preset/studio-neutral",
+  "type": "preset",
+  "name": "studio_neutral — CinemaGrade look",
+  "summary": "Neutral starting grade for calibrated 3D product and tabletop plates.",
+  "description": "Zero bloom, halation and dispersion; `vignette: 0.18`, `grain: 0.005`, neutral charcoal ambient `(14,14,14)` at 12%, unity `log_contrast`.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "grade",
+    "cinemagrade",
+    "look",
+    "product"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "src/shading/grade/cinema.blood"
+  },
+  "install": "stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.studio_neutral())",
+  "look": "studio_neutral",
+  "status": "published",
+  "created_at": "2026-12-26T19:21:48-08:00",
+  "updated_at": "2026-12-26T19:21:48-08:00"
+}

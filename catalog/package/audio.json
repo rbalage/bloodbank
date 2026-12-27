@@ -1,0 +1,30 @@
+{
+  "id": "package/audio",
+  "type": "package",
+  "name": "audio — zero-allocation studio DSP and synths",
+  "summary": "Pure-Blood studio DSP, synthesizer racks, score DSL and objective audio QA — from oscillators to BS.1770-4 loudness verification.",
+  "description": "Polyphase resampling, radix-2 FFT, 16-voice analog poly, FM, choir formants, Karplus-Strong pluck, modal resonators, convolution reverb, loudness QA.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.0.23",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "dsp",
+    "synth",
+    "mastering",
+    "fft"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/blood",
+    "path": "pkg/audio"
+  },
+  "install": "blood pkg add audio",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

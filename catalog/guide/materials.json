@@ -1,0 +1,29 @@
+{
+  "id": "guide/materials",
+  "type": "guide",
+  "name": "Give the surface a scale",
+  "summary": "A nick needs geometry, a dent bends a reflected stripe, a pore changes the highlight width. Recipes for scale-correct surfaces.",
+  "description": "A nick on the outline needs geometry. A dent bends a reflected stripe. A pore below a pixel changes its width. Check a neutral model, then color, then relief under the same moving light. If the highlight stays painted in…",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "materials",
+    "openpbr",
+    "textures",
+    "shading"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/materials.md"
+  },
+  "install": "https://github.com/anomalyco/bloodshot/blob/dev/skills/bloodshot/references/materials.md",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-26T17:50:35-08:00",
+  "updated_at": "2026-12-26T17:50:35-08:00"
+}

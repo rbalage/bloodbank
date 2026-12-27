@@ -1,0 +1,29 @@
+{
+  "id": "guide/first-film",
+  "type": "guide",
+  "name": "Write your first film",
+  "summary": "Two shots you can change: hear the contact in Copper Relay, then turn a rim into a volume with Celadon.",
+  "description": "Use the repository root after setup. The launcher finds films by short name. Both Copper Relay and Celadon ship in the film list, and both lessons generate all their inputs.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "tutorial",
+    "starter",
+    "2d",
+    "3d"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/first-film.md"
+  },
+  "install": "https://github.com/anomalyco/bloodshot/blob/dev/skills/bloodshot/references/first-film.md",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-26T10:41:33-08:00",
+  "updated_at": "2026-12-26T10:41:33-08:00"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "film/celadon",
+  "type": "film",
+  "name": "Celadon",
+  "summary": "A turned ceramic cup, path-traced in 160 lines — depth of field, glaze parameters and GLB export.",
+  "description": "Silent 2.0 s 1080p60 study of a turned ceramic cup: an OpenPBR glaze revolved from a profile, a physical MacroLens with depth of field, and live FilmParams you can change without recompiling. Try `./target/celadon --still target/cup.png --at f57 --set glaze=0.4 --set key_width=4.8`.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "3d",
+    "path-trace",
+    "ceramic",
+    "starter",
+    "filmparams"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "src/examples/flagship/celadon.blood"
+  },
+  "install": "git clone --depth 1 https://github.com/anomalyco/bloodshot && cd bloodshot && ./scripts/bloodshot setup && ./scripts/bloodshot render celadon",
+  "look": "editorial_print",
+  "image": "/previews/film-celadon.jpg",
+  "status": "published",
+  "created_at": "2026-12-26T21:49:33-08:00",
+  "updated_at": "2026-12-26T21:49:33-08:00"
+}

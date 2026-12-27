@@ -1,0 +1,31 @@
+{
+  "id": "film/orbital-decay",
+  "type": "film",
+  "name": "Orbital Decay",
+  "summary": "A stranded hauler is opened by orbital debris, breaks apart and burns through reentry — 30 s, 1280x720 @ 24 fps.",
+  "description": "Four cuts, a debris impact and a reentry breakup across 30 seconds (1562 lines). Tune it with `--set debris_density=1.4 --set grain_amount=0.03 --set reentry_heat=1.2 --set breakup_seed=42`.",
+  "author": {
+    "handle": "rbalage",
+    "name": "rbalage"
+  },
+  "origin": "community",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "3d",
+    "simulation",
+    "reentry",
+    "fx",
+    "flagship"
+  ],
+  "source": {
+    "repo": "",
+    "path": "src/examples/flagship/orbital_decay.blood"
+  },
+  "install": "git clone --depth 1 https://github.com/anomalyco/bloodshot && cd bloodshot && ./scripts/bloodshot setup && ./scripts/bloodshot render orbital_decay",
+  "look": "neon_dark",
+  "image": "/previews/film-orbital-decay.jpg",
+  "status": "published",
+  "created_at": "2026-12-01T10:00:00Z",
+  "updated_at": "2026-12-01T10:00:00Z"
+}

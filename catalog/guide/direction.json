@@ -1,0 +1,28 @@
+{
+  "id": "guide/direction",
+  "type": "guide",
+  "name": "Make the consequence readable",
+  "summary": "Direction craft: draw the last frame that proves the point, then the frame just before the change.",
+  "description": "Draw the last frame that proves the point. Now draw the frame just before the change. In Copper Relay, the lamp is dark, the receiving socket is empty and the pin has a clear path. A glowing socket in the opening frame would…",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "direction",
+    "story",
+    "blocking"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/direction.md"
+  },
+  "install": "https://github.com/anomalyco/bloodshot/blob/dev/skills/bloodshot/references/direction.md",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-26T14:47:53-08:00",
+  "updated_at": "2026-12-26T14:47:53-08:00"
+}

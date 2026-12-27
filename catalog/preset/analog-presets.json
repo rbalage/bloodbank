@@ -1,0 +1,29 @@
+{
+  "id": "preset/analog-presets",
+  "type": "preset",
+  "name": "Analog poly patches",
+  "summary": "Four AnalogPolySynth patches: moog_lead_or_bass, cs80_brass_pad, juno_strings and horror_drone.",
+  "description": "Factory patches for the 16-voice virtual-analog synth in `pkg/audio` (`AnalogPatch`, `dsp/synth/analog_presets.blood`): a Moog lead/bass, a CS-80 brass pad, Juno strings and a horror drone.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "synth",
+    "patch",
+    "analog"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "pkg/audio/dsp/synth/analog_presets.blood"
+  },
+  "install": "blood pkg add audio",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-25T14:12:44-08:00",
+  "updated_at": "2026-12-25T14:12:44-08:00"
+}

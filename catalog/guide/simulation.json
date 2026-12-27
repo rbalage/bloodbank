@@ -1,0 +1,29 @@
+{
+  "id": "guide/simulation",
+  "type": "guide",
+  "name": "Record the action once",
+  "summary": "Choose the model by what the camera can disprove; keep the seed and solver clock independent of output frames.",
+  "description": "Choose the model by what the camera can disprove. A visible gap needs a contact solve. A spark in the distance may only need a birth time, an arc and a fade. Keep the seed and solver clock independent of the requested output…",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "simulation",
+    "fx",
+    "solvers",
+    "determinism"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/simulation.md"
+  },
+  "install": "https://github.com/anomalyco/bloodshot/blob/dev/skills/bloodshot/references/simulation.md",
+  "look": "crimson_halation",
+  "status": "published",
+  "created_at": "2026-12-26T15:54:52-08:00",
+  "updated_at": "2026-12-26T15:54:52-08:00"
+}
