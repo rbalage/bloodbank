@@ -25,6 +25,7 @@
   "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot; cd bloodshot && curl -fsSL https://raw.githubusercontent.com/rbalage/bloodbank/main/files/film/bloodbank-showcase.blood -o src/examples/flagship/bloodbank_showcase.blood && ./scripts/bloodshot setup && ./scripts/bloodshot render bloodbank_showcase --no-verify",
   "look": "crimson_cinema",
   "image": "/previews/film-bloodbank-showcase.jpg",
+  "video": "/previews/film-bloodbank-showcase.mp4",
   "status": "published",
   "created_at": "2026-12-27T20:00:00Z",
   "updated_at": "2026-12-27T20:00:00Z",

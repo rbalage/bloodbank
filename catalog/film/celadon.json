@@ -25,6 +25,7 @@
   "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot.git; cd bloodshot && ./scripts/bloodshot setup && ./scripts/bloodshot render celadon",
   "look": "editorial_print",
   "image": "/previews/film-celadon.jpg",
+  "video": "/previews/film-celadon.mp4",
   "status": "published",
   "created_at": "2026-12-26T21:49:33-08:00",
   "updated_at": "2026-12-26T21:49:33-08:00",
