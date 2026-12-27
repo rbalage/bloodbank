@@ -3,7 +3,10 @@
 //
 //   bloodbank search "path trace" [--type film] [--tag 3d] [--author rbalage] [--sort newest|az|copies|installs] [--limit N] [--json]
 //   bloodbank info <type/slug> [--json]
-//   bloodbank get <type/slug> [--dry-run] [--yes]     fetch the listing, run its Get-it command, report the install
+//   bloodbank get <type/slug> [--dry-run] [--yes]     run a listing's Get-it line (and report the install)
+//   bloodbank rate <type/slug> <1-5>                  rate a listing (one rating per client)
+//   bloodbank list --installed                        what this machine has installed (with update hints)
+//   bloodbank update [type/slug ...]                  re-run the Get-it line for installed items whose version changed
 //   bloodbank export <type/slug> [--out file.json]    print the listing as a catalog/<type>/<slug>.json file
 //   bloodbank publish [path] [--type T] [--name N] [--summary S] [--tags a,b] [--install C] [--image F] [--author H] [--repo URL] [--path P] [--dry-run]
 //                                                     build a listing from a local folder and submit it (live with a publish key, pending without)
@@ -15,6 +18,7 @@
 import { createHash } from 'node:crypto'
 import { hostname, userInfo, platform, release } from 'node:os'
 import { spawnSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
@@ -62,6 +66,9 @@ Usage:
   bloodbank search <query…> [--type T] [--tag T] [--author H] [--sort newest|az|copies|installs] [--limit N] [--json]
   bloodbank info <type/slug> [--json]
   bloodbank get <type/slug> [--dry-run] [--yes]
+  bloodbank rate <type/slug> <1-5>
+  bloodbank list --installed
+  bloodbank update [type/slug ...]
   bloodbank export <type/slug> [--out file.json]
   bloodbank publish [path] [--type T] [--name N] [--summary S] [--tags a,b] [--install C] [--image F] [--author H] [--repo URL] [--path P] [--dry-run]
   bloodbank pr <file.json> [--dry-run]   validate a catalog file and open a PR against rbalage/bloodbank
@@ -199,6 +206,108 @@ async function cmdGet() {
   } catch (err) {
     console.log(`\n${bold('Installed')} in ${secs}s — the counter could not be reported (${err.message}).`)
   }
+  const installed = readInstalled()
+  installed[id] = { version: item.version, at: new Date().toISOString() }
+  writeInstalled(installed)
+}
+
+function readInstalled() {
+  try {
+    return JSON.parse(readFileSync(path.join(homedir(), '.bloodbank', 'installed.json'), 'utf8')) || {}
+  } catch {
+    return {}
+  }
+}
+
+function writeInstalled(map) {
+  try {
+    const dir = path.join(homedir(), '.bloodbank')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, 'installed.json'), JSON.stringify(map, null, 2) + '\n')
+  } catch {
+    /* the installed list is a convenience, not a requirement */
+  }
+}
+
+function clientId() {
+  const dir = path.join(homedir(), '.bloodbank')
+  const file = path.join(dir, 'client')
+  try {
+    const id = readFileSync(file, 'utf8').trim()
+    if (/^[a-zA-Z0-9_-]{8,64}$/.test(id)) return id
+  } catch {
+    /* first run */
+  }
+  const id = randomBytes(8).toString('hex')
+  try {
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(file, id + '\n')
+  } catch {
+    /* ignore */
+  }
+  return id
+}
+
+async function cmdRate() {
+  const id = rest[0]
+  const stars = Number(rest[1])
+  if (!id || !Number.isInteger(stars) || stars < 1 || stars > 5) fail('usage: bloodbank rate <type/slug> <1-5>')
+  const res = await api(`/api/items/${encodeURIComponent(id)}/rate`, { method: 'POST', body: { stars, client: clientId() } })
+  const r = res.rating
+  console.log(`${bold(id)} → ${stars}★  ${dim(`(avg ${Number(r.avg).toFixed(1)} from ${r.count} rating${r.count === 1 ? '' : 's'})`)}`)
+}
+
+async function cmdList() {
+  if (!flags.installed) fail('usage: bloodbank list --installed')
+  const installed = readInstalled()
+  const ids = Object.keys(installed)
+  if (!ids.length) {
+    console.log('Nothing installed yet — try `bloodbank get film/celadon`.')
+    return
+  }
+  const { items } = await api('/api/items?limit=200')
+  const byId = new Map((items || []).map((i) => [i.id, i]))
+  for (const id of ids) {
+    const rec = installed[id]
+    const latest = byId.get(id)
+    const hint = latest && latest.version !== rec.version ? ` → v${latest.version} (update available)` : ''
+    console.log(`${bold(id)}  ${dim(`v${rec.version}${hint} · installed ${String(rec.at).slice(0, 10)}`)}`)
+  }
+}
+
+async function cmdUpdate() {
+  const installed = readInstalled()
+  const ids = rest.length ? rest : Object.keys(installed)
+  if (!ids.length) {
+    console.log('Nothing installed yet.')
+    return
+  }
+  for (const id of ids) {
+    const rec = installed[id]
+    const { item } = await api(`/api/items/${encodeURIComponent(id)}`)
+    if (rec && rec.version === item.version) {
+      console.log(`${dim('up to date')} ${id} v${item.version}`)
+      continue
+    }
+    console.log(`${bold('updating')} ${id} ${rec ? `v${rec.version} → ` : ''}v${item.version}`)
+    if (item.install.startsWith('/item/')) {
+      console.log(dim(`read it: ${base}${item.install}`))
+      installed[id] = { version: item.version, at: new Date().toISOString() }
+      continue
+    }
+    const res = spawnSync(item.install, { shell: true, stdio: 'inherit' })
+    if (res.status !== 0) {
+      console.error(red(`failed: ${id} (exit ${res.status ?? 'unknown'})`))
+      continue
+    }
+    installed[id] = { version: item.version, at: new Date().toISOString() }
+    try {
+      await api(`/api/items/${encodeURIComponent(id)}/install`, { method: 'POST', body: { client: machineHash() } })
+    } catch {
+      /* counter is best-effort */
+    }
+  }
+  writeInstalled(installed)
 }
 
 async function cmdExport() {
@@ -526,6 +635,9 @@ async function main() {
     if (command === 'search') return await cmdSearch()
     if (command === 'info') return await cmdInfo()
     if (command === 'get') return await cmdGet()
+    if (command === 'rate') return await cmdRate()
+    if (command === 'list') return await cmdList()
+    if (command === 'update') return await cmdUpdate()
     if (command === 'export') return await cmdExport()
     if (command === 'publish') return await cmdPublish()
     if (command === 'pr') return await cmdPr()

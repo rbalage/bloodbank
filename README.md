@@ -67,9 +67,14 @@ bloodbank get film/celadon --dry-run
 bloodbank get film/celadon
 bloodbank export film/orbital-decay --out catalog/film/orbital-decay.json
 bloodbank publish . --author your-handle     # build a listing from a folder and submit it
+bloodbank rate film/celadon 5                # 1–5 stars
+bloodbank list --installed                   # what this machine has, with update hints
+bloodbank update                             # re-run the Get-it line for items whose version changed
 bloodbank pr catalog/film/my-film.json --dry-run
 bloodbank stats
 ```
+
+An agent-facing skill lives in `skills/bloodbank/SKILL.md` (also served at https://bloodbank.top/skill.md) — drop it into Claude Code / Codex / OpenCode so the agent knows the shelf.
 
 `get` runs the listing's Get-it line and reports the install with an anonymous machine hash; `publish` reads `README.md` (summary + description), finds a `poster|preview|screenshot|cover.(jpg|png|webp)` image, detects the type (`package.blood` → package, `SKILL.md` → skill, `*.blood` → film, `*.md` → guide), uploads the preview and submits the listing — live with a publish key (`BLOODBANK_KEY` or `~/.bloodbank/key`), queued for review without one; `pr` validates a catalog file and opens a pull request against this repo (needs `gh`).
 
