@@ -21,9 +21,12 @@
     "repo": "https://github.com/anomalyco/blood",
     "path": "pkg/ui"
   },
-  "install": "blood pkg add ui",
+  "install": "blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb",
   "look": "apple_dark",
   "status": "published",
   "created_at": "2026-12-25T14:12:44-08:00",
-  "updated_at": "2026-12-25T14:12:44-08:00"
+  "updated_at": "2026-12-25T14:12:44-08:00",
+  "requires": [
+    "package/abi"
+  ]
 }
