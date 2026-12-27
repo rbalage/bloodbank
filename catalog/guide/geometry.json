@@ -1,0 +1,26 @@
+{
+  "id": "guide/geometry",
+  "type": "guide",
+  "name": "Model the part the light touches",
+  "summary": "Start at the nearest view. Mark a known length, the outline, the support and the edge that catches the light. Draw a section through that edge. The underside of…",
+  "description": "Start at the nearest view. Mark a known length, the outline, the support and the edge that catches the light. Draw a section through that edge. The underside of [Celadon](../examples/celadon.blood) has a recess, a bearing foot at Y = 0 and a floor above it. Those three decisions survive a change of light.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "geometry"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/geometry.md"
+  },
+  "install": "/item/guide/geometry",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-27T20:32:48.172Z",
+  "updated_at": "2026-12-27T20:32:48.172Z"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "guide/rendering",
+  "type": "guide",
+  "name": "Noise, fireflies and slow frames",
+  "summary": "Measure a bright edge, a quiet shadow and the fastest move. Keep one fixed-budget reference. Compare the same frame and a short run of adjacent frames. A clean still can hide crawling noise.",
+  "description": "Measure a bright edge, a quiet shadow and the fastest move. Keep one fixed-budget reference. Compare the same frame and a short run of adjacent frames. A clean still can hide crawling noise.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "rendering"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/rendering.md"
+  },
+  "install": "/item/guide/rendering",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-27T20:32:48.487Z",
+  "updated_at": "2026-12-27T20:32:48.487Z"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "guide/acting",
+  "type": "guide",
+  "name": "Give the subject a thought",
+  "summary": "Pick a verb: notices, resists, tries to hide, gives up. A lamp can do this. Draw its decision, most committed pose and result as three silhouettes. Add the pose between them that explains how the…",
+  "description": "Pick a verb: notices, resists, tries to hide, gives up. A lamp can do this. Draw its decision, most committed pose and result as three silhouettes. Add the pose between them that explains how the weight moved.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "acting"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/acting.md"
+  },
+  "install": "/item/guide/acting",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-27T20:32:47.948Z",
+  "updated_at": "2026-12-27T20:32:47.948Z"
+}

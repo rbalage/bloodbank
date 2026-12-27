@@ -1,0 +1,26 @@
+{
+  "id": "guide/graphics",
+  "type": "guide",
+  "name": "Set type and move the frame",
+  "summary": "Design the resting picture. Draw a spine through the important left edges, a baseline through comparable figures and a box for the longest label. In `CanvasSpec.hd1080p60()` the corners are…",
+  "description": "Design the resting picture. Draw a spine through the important left edges, a baseline through comparable figures and a box for the longest label. In `CanvasSpec.hd1080p60()` the corners are 960×540 **points** apart. A one-point rule is two output pixels.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "graphics"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/graphics.md"
+  },
+  "install": "/item/guide/graphics",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-27T20:32:48.246Z",
+  "updated_at": "2026-12-27T20:32:48.246Z"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "guide/engine",
+  "type": "guide",
+  "name": "Extend the engine",
+  "summary": "Read [the architecture](../../../ARCHITECTURE.md), [the gate](../../../AGENTS.md#the-gate), [the style guide](../../../docs/style.md) and [the glossary](../../../docs/GLOSSARY.md). Begin with one…",
+  "description": "Read [the architecture](../../../ARCHITECTURE.md), [the gate](../../../AGENTS.md#the-gate), [the style guide](../../../docs/style.md) and [the glossary](../../../docs/GLOSSARY.md). Begin with one caller, one example input and one observation that would prove the change worked.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "engine"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/engine.md"
+  },
+  "install": "/item/guide/engine",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-27T20:32:48.056Z",
+  "updated_at": "2026-12-27T20:32:48.056Z"
+}

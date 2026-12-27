@@ -1,0 +1,26 @@
+{
+  "id": "guide/grade",
+  "type": "guide",
+  "name": "Follow the light to the display",
+  "summary": "Compare a neutral ramp, a saturated red, a deep shadow and the brightest reflection. Keep three readings: the linear plate, the finished still and the decoded movie. Find the first place a value…",
+  "description": "Compare a neutral ramp, a saturated red, a deep shadow and the brightest reflection. Keep three readings: the linear plate, the finished still and the decoded movie. Find the first place a value changes unexpectedly.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "grade"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/grade.md"
+  },
+  "install": "/item/guide/grade",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-27T20:32:48.205Z",
+  "updated_at": "2026-12-27T20:32:48.205Z"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "guide/liquid",
+  "type": "guide",
+  "name": "Follow a drop",
+  "summary": "Pick a visible parcel. Track it from reservoir to jet, ligament, free flight, contact, spread and final wet mark. At each handoff identify who owns the volume. A splash becomes implausibly heavy…",
+  "description": "Pick a visible parcel. Track it from reservoir to jet, ligament, free flight, contact, spread and final wet mark. At each handoff identify who owns the volume. A splash becomes implausibly heavy if the airborne parcel lands twice.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "liquid"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/liquid.md"
+  },
+  "install": "/item/guide/liquid",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-27T20:32:48.361Z",
+  "updated_at": "2026-12-27T20:32:48.361Z"
+}

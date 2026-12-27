@@ -1,0 +1,26 @@
+{
+  "id": "guide/footage",
+  "type": "guide",
+  "name": "Edit and track a plate",
+  "summary": "Keep the original sound, frame timestamps, orientation, pixel aspect and color tags. A title over a shot lives on the output clock. A painted mark on a passing bus lives on the bus's recorded…",
+  "description": "Keep the original sound, frame timestamps, orientation, pixel aspect and color tags. A title over a shot lives on the output clock. A painted mark on a passing bus lives on the bus's recorded exposure. Hold the mark through repeated pictures, even if the editor delivers more frames per second.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "footage"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/footage.md"
+  },
+  "install": "/item/guide/footage",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-27T20:32:48.132Z",
+  "updated_at": "2026-12-27T20:32:48.132Z"
+}

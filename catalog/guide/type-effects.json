@@ -1,0 +1,27 @@
+{
+  "id": "guide/type-effects",
+  "type": "guide",
+  "name": "Display typography and composable text effects",
+  "summary": "Shape display type once outside `Painter.draw` into outline triangles, then compose pure per-glyph transforms and optical layer passes each frame. Everything lives in `namespace bloodshot` under…",
+  "description": "Shape display type once outside `Painter.draw` into outline triangles, then compose pure per-glyph transforms and optical layer passes each frame. Everything lives in `namespace bloodshot` under `src/stage/text/`.",
+  "author": {
+    "handle": "anomalyco",
+    "name": "Anomaly"
+  },
+  "origin": "official",
+  "version": "0.1.1",
+  "license": "MIT",
+  "tags": [
+    "type",
+    "effects"
+  ],
+  "source": {
+    "repo": "https://github.com/anomalyco/bloodshot",
+    "path": "skills/bloodshot/references/type-effects.md"
+  },
+  "install": "/item/guide/type-effects",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-27T20:32:48.609Z",
+  "updated_at": "2026-12-27T20:32:48.609Z"
+}
