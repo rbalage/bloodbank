@@ -22,7 +22,7 @@
     "repo": "https://github.com/anomalyco/bloodshot",
     "path": "src/examples/flagship/celadon.blood"
   },
-  "install": "git clone --depth 1 https://github.com/anomalyco/bloodshot && cd bloodshot && ./scripts/bloodshot setup && ./scripts/bloodshot render celadon",
+  "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot.git; cd bloodshot && ./scripts/bloodshot setup && ./scripts/bloodshot render celadon",
   "look": "editorial_print",
   "image": "/previews/film-celadon.jpg",
   "status": "published",

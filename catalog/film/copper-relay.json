@@ -22,7 +22,7 @@
     "repo": "https://github.com/anomalyco/bloodshot",
     "path": "src/examples/flagship/copper_relay.blood"
   },
-  "install": "git clone --depth 1 https://github.com/anomalyco/bloodshot && cd bloodshot && ./scripts/bloodshot setup && ./scripts/bloodshot render copper_relay",
+  "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot.git; cd bloodshot && ./scripts/bloodshot setup && ./scripts/bloodshot render copper_relay",
   "look": "crimson_halation",
   "image": "/previews/film-copper-relay.jpg",
   "status": "published",

@@ -22,7 +22,7 @@
     "repo": "https://github.com/rbalage/bloodbank",
     "path": "files/film/orbital-decay.blood"
   },
-  "install": "git clone --depth 1 https://github.com/anomalyco/bloodshot && cd bloodshot && curl -fsSL https://raw.githubusercontent.com/rbalage/bloodbank/main/files/film/orbital-decay.blood -o src/examples/flagship/orbital_decay.blood && ./scripts/bloodshot setup && ./scripts/bloodshot render orbital_decay",
+  "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot.git; cd bloodshot && curl -fsSL https://raw.githubusercontent.com/rbalage/bloodbank/main/files/film/orbital-decay.blood -o src/examples/flagship/orbital_decay.blood && ./scripts/bloodshot setup && ./scripts/bloodshot render orbital_decay",
   "look": "neon_dark",
   "image": "/previews/film-orbital-decay.jpg",
   "status": "published",
