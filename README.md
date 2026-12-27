@@ -14,6 +14,8 @@ catalog/
   index.json                 generated list of ids
 previews/
   film-celadon.jpg           preview stills referenced by `"image": "/previews/…"`
+files/
+  film/orbital-decay.blood   film sources hosted here — the orbital-decay Get-it curls this file
 ```
 
 A listing's file path is its id: `catalog/film/celadon.json` ↔ `film/celadon`.
@@ -26,8 +28,8 @@ A listing's file path is its id: `catalog/film/celadon.json` ↔ `film/celadon`.
 | `origin` | `official` (Anomaly / upstream Bloodshot) or `community` |
 | `version`, `license` | e.g. `0.1.1`, `MIT` |
 | `tags[]` | up to 6 lowercase tags |
-| `source: {repo, path}` | where the code lives (optional) |
-| `install` | how a visitor gets it: a shell one-liner that works outside the repo (`git clone … && ./scripts/bloodshot setup && … render celadon`, `blood pkg add audio --caps Fs`), a copyable code snippet (`stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())`), or an `https://` link (guides → GitHub `dev` branch). Package commands carry the authority flags Blood asks for (`--caps Fs`, `--allow-ffi --allow-callback blood_ui_live_relayout_cb`) |
+| `source: {repo, path}` | where the code lives (optional) — `anomalyco/bloodshot` or `anomalyco/blood` upstream, `rbalage/bloodbank` for files hosted in this library (`files/film/orbital-decay.blood`) |
+| `install` | how a visitor gets it: a shell one-liner that works outside the repo (`git clone … && ./scripts/bloodshot setup && … render celadon`; `orbital-decay` additionally `curl`s its `.blood` from `files/film/` here; `blood pkg add audio --caps Fs`), a copyable code snippet (`stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())`), or the in-app route `#/item/guide/<slug>` / `#/item/skill/bloodshot` — reading items open on the BloodBank page itself (the full guide text / SKILL.md is rendered there). Package commands carry the authority flags Blood asks for (`--caps Fs`, `--allow-ffi --allow-callback blood_ui_live_relayout_cb`) |
 | `requires[]` | optional — listing ids this listing depends on (`"package/noise"`). `blood pkg add` resolves transitive deps itself, and the film one-liner clones Bloodshot with its engine packages (abi, ui, audio, timeline, materials, motion), so `requires` is shown on the product page as “Requires / Also pulled in / Used by” rather than as extra steps |
 | `look` | poster palette when there is no image: `apple_dark`, `crimson_halation`, `crimson_cinema`, `editorial_print`, `neon_dark`, `studio_neutral` |
 | `image` | optional preview: `/previews/<file>` from this repo, or an absolute URL |
@@ -38,7 +40,7 @@ Guide listings (`catalog/guide/<slug>.json`) and the skill (`catalog/skill/blood
 
 1. Add or edit `catalog/<type>/<slug>.json` (path must match `id`).
 2. Optional: `catalog/<type>/<slug>.md` for guides; a preview image under `previews/` referenced as `"/previews/<name>"`.
-3. Keep `install` usable by someone who is **not** inside a Bloodshot checkout — a full command, a snippet, or a URL. Repo-relative paths like `./scripts/bloodshot render x` are not useful on a public page.
+3. Keep `install` usable by someone who is **not** inside a Bloodshot checkout — a full command (max 360 chars), a snippet, an `https://` URL, or `#/item/<type>/<slug>` for something readable on BloodBank. Repo-relative paths like `./scripts/bloodshot render x` are not useful on a public page.
 4. Keep `summary` 12–200 chars, `description` ≤ 4000, up to 6 lowercase tags (letters, digits, `-`, `_`, `+`, `.`), valid `look`, `origin` and `status: published`.
 
 Community listings can also be published through the BloodBank site's Publish form; published entries are exported back into this `catalog/` as reviewed files.
