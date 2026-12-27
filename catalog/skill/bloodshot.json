@@ -3,7 +3,7 @@
   "type": "skill",
   "name": "Bloodshot filmmaking skill",
   "summary": "The agent skill for directing, writing, rendering and checking Bloodshot films in Blood.",
-  "description": "SKILL.md plus 17 reference chapters (direction, camera, lighting, materials, geometry, simulation, liquid, graphics, type effects, footage, acting, grade, sound, rendering, qa, iteration, engine) and runnable examples. Load it in your coding agent: `skills/bloodshot/SKILL.md`.",
+  "description": "SKILL.md plus 17 reference chapters (direction, camera, lighting, materials, geometry, simulation, liquid, graphics, type effects, footage, acting, grade, sound, rendering, qa, iteration, engine) and runnable examples. Read the full SKILL.md on this page, or clone it into your coding agent (attach skills/bloodshot/SKILL.md).",
   "author": {
     "handle": "anomalyco",
     "name": "Anomaly"
