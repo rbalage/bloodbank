@@ -1,0 +1,37 @@
+name: Report a listing
+description: Something on the shelf is wrong, broken, copied or should come down.
+title: "Report: <type/slug>"
+labels: ["report"]
+body:
+  - type: input
+    id: listing
+    attributes:
+      label: Listing id
+      placeholder: film/celadon
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - Broken install command / dead link
+        - Wrong information (author, version, summary)
+        - Copied work / licence problem
+        - Spam or not a real listing
+        - Takedown request (rights holder)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What should change, and how can a maintainer check it?
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact (optional)
+      placeholder: "@handle or e-mail"

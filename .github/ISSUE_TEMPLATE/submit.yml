@@ -1,0 +1,50 @@
+name: Submit a listing
+description: Propose a new film, package, skill, look or guide for the library.
+title: "Add: <type>/<slug>"
+labels: ["submission"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: [film, package, skill, preset, guide]
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: My film
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Author handle (GitHub)
+      placeholder: your-handle
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary (12–200 chars)
+      description: One or two sentences — what it does, what it needs, why it is worth taking.
+    validations:
+      required: true
+  - type: input
+    id: install
+    attributes:
+      label: Get it — command, snippet or link
+      description: Must work for a visitor outside a Bloodshot checkout (max 360 chars).
+      placeholder: git clone https://github.com/you/my-film && cd my-film && ./render.sh
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repository URL (optional)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes for the reviewer (optional)
+      description: Licence, preview image, reading text, anything else.
