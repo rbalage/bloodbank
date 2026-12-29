@@ -1,0 +1,29 @@
+{
+  "id": "guide/publishing",
+  "type": "guide",
+  "name": "Put it on the shelf",
+  "summary": "Publish a film, package, look or guide — from the form, the CLI or an agent prompt — then edit it, or land it in the library repo.",
+  "description": "Every listing is one JSON entry in the public library repo plus the files it needs. Here is the whole path: the form, `bloodbank publish .`, the agent prompt, live vs queued, the owner token, and how community listings are exported back into Git.",
+  "author": {
+    "handle": "rbalage",
+    "name": "rbalage"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "publish",
+    "cli",
+    "library",
+    "how-to"
+  ],
+  "source": {
+    "repo": "https://github.com/rbalage/bloodbank",
+    "path": "catalog/guide/publishing.md"
+  },
+  "install": "/item/guide/publishing",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-29T12:46:35+01:00",
+  "updated_at": "2026-12-29T12:46:35+01:00"
+}
