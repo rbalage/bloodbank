@@ -1,0 +1,29 @@
+{
+  "id": "package/blxl",
+  "type": "package",
+  "name": "blxl — JPEG XL codec in Blood",
+  "summary": "A Blood implementation of JPEG XL (ISO/IEC 18181): the codec library, drop-in djxl/cjxl/jxltran/cjxl_tiny tools and a WebAssembly converter.",
+  "description": "Decoder (modular + VarDCT) and encoder (lossless + VarDCT) in Blood 0.0.25; CLI parity with the reference tools: djxl 89%, cjxl 85%, jxltran 100% (all 68 options), cjxl_tiny 100%. Builds `./bin/blxl` plus the drop-in binaries (`blood build djxl.main -o ./bin/djxl`), and a Wasm codec for the showcase site.",
+  "author": {
+    "handle": "Kyza",
+    "name": "Kyza"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "BSD-3-Clause",
+  "tags": [
+    "image",
+    "jpeg-xl",
+    "codec",
+    "wasm",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/Kyza/blxl"
+  },
+  "install": "git clone https://github.com/Kyza/blxl && cd blxl && blood build blxl.main -o ./bin/blxl && ./bin/blxl --help",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:20:21Z",
+  "updated_at": "2026-12-29T23:20:21Z"
+}

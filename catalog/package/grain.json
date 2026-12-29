@@ -1,0 +1,29 @@
+{
+  "id": "package/grain",
+  "type": "package",
+  "name": "Grain — one camera roll for your Mac",
+  "summary": "One camera roll for Apple Photos, Google Takeout and folders on your Mac — a native photo and video organizer built with Blood and Metal.",
+  "description": "Drag prints around a board, flip one over to see when it was taken, or hold an arrow key to fly through the whole roll; search by place, date, media type, text in an image, or people named in Apple Photos; an Earth view; similar-shot cleanup that learns from your picks; favourites, albums and original exports in batches. Signed and notarized DMG for Apple silicon, macOS 15+; source builds with Blood 0.0.24.",
+  "author": {
+    "handle": "appsicle",
+    "name": "appsicle"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "photos",
+    "video",
+    "macos",
+    "organizer",
+    "metal"
+  ],
+  "source": {
+    "repo": "https://github.com/appsicle/grain"
+  },
+  "install": "curl -L -o ~/Downloads/Grain.dmg https://github.com/appsicle/grain/releases/latest/download/Grain-0.9.dmg && open ~/Downloads/Grain.dmg",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:20:21Z",
+  "updated_at": "2026-12-29T23:20:21Z"
+}

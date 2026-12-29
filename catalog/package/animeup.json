@@ -1,0 +1,29 @@
+{
+  "id": "package/animeup",
+  "type": "package",
+  "name": "AnimeUp — video upscaler written in Blood",
+  "summary": "Upscales anime video with Real-ESRGAN (ncnn-vulkan) and FFmpeg — 360p → 1080p, pick a video or folder, scale, encoder and model, then Start.",
+  "description": "A small window: idle, pick a video or folder, scale, encoder and model, then Start; the earlier Rust version is in the repo history. On the first Start it downloads the Real-ESRGAN ncnn upscaler and FFmpeg (~150 MB, once). Windows `animeup.exe`, Linux `animeup-linux-x86_64`, macOS arm64 `animeup-macos-arm64`.",
+  "author": {
+    "handle": "Ada9digit",
+    "name": "Ada9digit"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "upscale",
+    "anime",
+    "gpu",
+    "ffmpeg"
+  ],
+  "source": {
+    "repo": "https://github.com/Ada9digit/AnimeUp"
+  },
+  "install": "mkdir -p ~/AnimeUp && cd ~/AnimeUp && curl -L -o animeup https://raw.githubusercontent.com/Ada9digit/AnimeUp/main/dist/animeup-linux-x86_64 && chmod +x animeup && ./animeup",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:20:21Z",
+  "updated_at": "2026-12-29T23:20:21Z"
+}

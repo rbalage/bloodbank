@@ -1,0 +1,30 @@
+{
+  "id": "package/remux",
+  "type": "package",
+  "name": "remux.blood — remux MKV, WebM, MP4 and MOV in pure Blood",
+  "summary": "Blood transfusions for video files: read, write and convert MKV, WebM, MP4 and MOV in pure Blood — nothing decoded, no quality lost.",
+  "description": "Demux (Matroska, WebM, MP4 and MOV, fragmented or not), mux packets into fragmented MP4, and remux a whole file into fragmented MP4 segments with an optional HLS playlist. 100% pure Blood: no FFI, no dependencies outside `std`. Add `remux` and `remux.file` to your `package.blood` deps (Git source with a commit rev) and run `blood pkg lock`; pre-alpha, written for Blood 0.0.20.",
+  "author": {
+    "handle": "8bury",
+    "name": "8bury"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "remux",
+    "mkv",
+    "mp4",
+    "hls",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/8bury/remux.blood"
+  },
+  "install": "git clone https://github.com/8bury/remux.blood && cd remux.blood && blood test",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:18:08Z",
+  "updated_at": "2026-12-29T23:18:08Z"
+}

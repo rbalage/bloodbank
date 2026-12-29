@@ -1,0 +1,29 @@
+{
+  "id": "package/pocket-blood",
+  "type": "package",
+  "name": "pocket-blood — Pocket voice recorder in Blood",
+  "summary": "A port of pocket-voice-recorder to Blood: the library, the `pocket` command and the Pocket Tray menu bar app for macOS — same files, same protocol.",
+  "description": "Reads the same configuration, writes the same files, and speaks the same protocol on the agent's socket as the Rust pocket-voice-recorder (commit 1e5e3b4). Folders: pocket/ (protocol, sessions, downloads, store, repair, WiFi transfer, agent, simulated device), bluetooth/ (CoreBluetooth behind the library's Radio and Gatt services), scan/ (a small program that shows whether Bluetooth works). Needs Blood 0.0.26 + Xcode CLT.",
+  "author": {
+    "handle": "jimmystridh",
+    "name": "jimmystridh"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "voice",
+    "recorder",
+    "macos",
+    "bluetooth"
+  ],
+  "source": {
+    "repo": "https://github.com/jimmystridh/pocket-blood"
+  },
+  "install": "git clone https://github.com/jimmystridh/pocket-blood && cd pocket-blood && mkdir -p build && blood build pocket_cli.main -o build/pocket && blood run pocket_tray_bundle.main -- build",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:20:21Z",
+  "updated_at": "2026-12-29T23:20:21Z"
+}

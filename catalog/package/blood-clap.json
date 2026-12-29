@@ -1,0 +1,29 @@
+{
+  "id": "package/blood-clap",
+  "type": "package",
+  "name": "blood-clap — CLAP synth plugins and macOS music tools",
+  "summary": "Blood-powered CLAP 1.2.2 synthesizer plugins (Modal Gong, Orchestral Chimes, Handbell Choir, Music Box, Celesta, Church Organ) plus macOS music tools.",
+  "description": "Ten modal CLAP plugins plus SoundMatch, CLAP Harness and ScoreToDAW desktop apps — macOS 15+ (Apple silicon) with Cocoa GUI or headless `--no-gui`, Linux x86-64 with the Blood `pkg/ui` GUI. `tools/build_modal_plugins.sh` builds all ten into ~/Documents/SoundMatch; `tools/build_apps.sh` builds the desktop apps.",
+  "author": {
+    "handle": "gmlewis",
+    "name": "gmlewis"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "tags": [
+    "audio",
+    "synth",
+    "clap",
+    "plugins",
+    "macos"
+  ],
+  "source": {
+    "repo": "https://github.com/gmlewis/blood-clap"
+  },
+  "install": "git clone https://github.com/gmlewis/blood-clap && cd blood-clap && tools/build_modal_plugins.sh",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:18:08Z",
+  "updated_at": "2026-12-29T23:18:08Z"
+}
