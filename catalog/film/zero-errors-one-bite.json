@@ -1,0 +1,30 @@
+{
+  "id": "film/zero-errors-one-bite",
+  "type": "film",
+  "name": "0 errors. 1 bite.",
+  "summary": "A 20-second film with sound, computed by one Blood program: Luna dances on the moon, the music stops, and the moon gets bitten.",
+  "description": "1920×1080 at 60 pictures a second with sound — every pixel and every sound is computed by the program in `bite/`, written in Blood with nothing but `std`. Drops fall out of a terminal onto a floor that is a drum machine, and the floor curls up into a moon. Needs Blood 0.0.24, clang 16+ with lld, ffmpeg and a 64-bit x86 CPU with AVX2; `./vampire pictures art 510 511 1` renders a single still. Watch the GIF in the repo (pictures/one-bite.gif).",
+  "author": {
+    "handle": "Yuozas",
+    "name": "Yuozas"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "film",
+    "3d",
+    "procedural",
+    "sound",
+    "60fps"
+  ],
+  "source": {
+    "repo": "https://github.com/Yuozas/zero-errors-one-bite"
+  },
+  "install": "cd bite && blood check && blood build -o ../vampire && cd .. && mkdir -p out && ./vampire sound out/sound.wav && ./vampire pictures art 0 1200 1 | ffmpeg -y -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 60 -i - -i out/sound.wav -c:v libx264 -crf 15 -c:a aac -shortest out/film.mp4",
+  "look": "crimson_cinema",
+  "status": "published",
+  "created_at": "2026-12-29T23:35:07Z",
+  "updated_at": "2026-12-29T23:35:07Z",
+  "image": "https://raw.githubusercontent.com/Yuozas/zero-errors-one-bite/main/pictures/one-bite.gif"
+}

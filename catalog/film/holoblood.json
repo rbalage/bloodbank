@@ -1,0 +1,30 @@
+{
+  "id": "film/holoblood",
+  "type": "film",
+  "name": "HoloBlood — a two-minute film nobody filmed",
+  "summary": "A two-minute film nobody filmed: your machine draws it live, in one continuous shot, from a Blood program — from an 11 mm bearing ball out to the Moon and back.",
+  "description": "One world in metres, depth by doublings; the geometry, motion, camera, lettering and shaders are in packages/shot, compiled to one WebAssembly file and handed to WebGL2 by shot.js. Watch at holoblood.phall.io (drag to look around, space holds it). Build: ./deps.sh, blood pkg fetch && blood test packages/shot && packages/shot/build.sh, then serve site/.",
+  "author": {
+    "handle": "phall1",
+    "name": "phall1"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "film",
+    "webgl",
+    "wasm",
+    "shaders",
+    "3d"
+  ],
+  "source": {
+    "repo": "https://github.com/phall1/holoblood"
+  },
+  "install": "git clone https://github.com/phall1/holoblood && cd holoblood && ./deps.sh && blood pkg fetch && blood test packages/shot && packages/shot/build.sh && python3 -m http.server 8000 --directory site",
+  "look": "neon_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:35:07Z",
+  "updated_at": "2026-12-29T23:35:07Z",
+  "image": "https://raw.githubusercontent.com/phall1/holoblood/main/site/shot/still.png"
+}

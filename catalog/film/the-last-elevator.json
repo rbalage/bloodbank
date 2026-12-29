@@ -1,0 +1,29 @@
+{
+  "id": "film/the-last-elevator",
+  "type": "film",
+  "name": "The Last Elevator",
+  "summary": "A 45-second film about a man, a red button and a cup of coffee — every frame computed by a path tracer written in Blood.",
+  "description": "No game engine, no 3D package, no imported model, no texture file, no font file and no footage: the lobby, the city, the clouds, the planets, the black holes and the duck are all code. `./make_film.sh draft` renders 640×268 for timing, `./make_film.sh preview` 960×540, and the full film from the releases. Needs Blood 0.0.19, Clang 16+ and ffmpeg.",
+  "author": {
+    "handle": "Adolanium",
+    "name": "Adolanium"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "film",
+    "pathtrace",
+    "3d",
+    "blood"
+  ],
+  "source": {
+    "repo": "https://github.com/Adolanium/the-last-elevator"
+  },
+  "install": "git clone https://github.com/Adolanium/the-last-elevator && cd the-last-elevator && ./make_film.sh preview",
+  "look": "crimson_cinema",
+  "status": "published",
+  "created_at": "2026-12-29T23:11:43Z",
+  "updated_at": "2026-12-29T23:11:43Z",
+  "image": "https://raw.githubusercontent.com/Adolanium/the-last-elevator/main/docs/preview.webp"
+}

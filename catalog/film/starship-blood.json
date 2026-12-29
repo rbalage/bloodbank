@@ -1,0 +1,30 @@
+{
+  "id": "film/starship-blood",
+  "type": "film",
+  "name": "Starship V3 at Pad 2",
+  "summary": "A Starship V3 and Super Heavy booster on their launch pad, modelled in code: an interactive page, a flight film from countdown to both catches, and a path tracer — in Blood.",
+  "description": "The model, the interactive page (WebGL) and the path tracer are written in Blood — Vulkan ray tracing, sky, smoke, exhaust, plasma, lens and noise removal. The film is 45 shots with gas simulations, overlay and sound; the flight code is JavaScript, C and Python. Page build: `cd web && ./ref/build.sh` (Blood 0.0.20 + LLVM); the film needs large files (`docs/flight.md`). Unofficial model built from public photographs. See it: janbures.dev/starship.",
+  "author": {
+    "handle": "jan-bures",
+    "name": "jan-bures"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "film",
+    "3d",
+    "pathtrace",
+    "vulkan",
+    "space"
+  ],
+  "source": {
+    "repo": "https://github.com/jan-bures/starship-blood"
+  },
+  "install": "git clone https://github.com/jan-bures/starship-blood && cd starship-blood && cd web && ./ref/build.sh",
+  "look": "neon_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:35:07Z",
+  "updated_at": "2026-12-29T23:35:07Z",
+  "image": "https://raw.githubusercontent.com/jan-bures/starship-blood/main/web/assets/preview.jpg"
+}

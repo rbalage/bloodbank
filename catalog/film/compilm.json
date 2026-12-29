@@ -1,0 +1,30 @@
+{
+  "id": "film/compilm",
+  "type": "film",
+  "name": "Compilm — every film AI-made, every original open source",
+  "summary": "A studio of AI-made films whose originals are all open source — code, prompts and projects; the Moon Is Late uses Blood programs for motion, clouds, music and sound.",
+  "description": "Films in `films/`: the Moon Is Late has the Blood programs for motion, clouds, music and sound (plus the render queue and the contract 50 agents worked from); Folded, Eyes, Free Fall, …anyway, four, seed, satellite and blink carry their code, prompts, shaders, scores and edit. The site is in `site/`. Rebuild the first eight from source; Folded ships prompts, code and reference art but not its finishing pass. MIT (films: LICENSE-FILMS.md).",
+  "author": {
+    "handle": "apoorvdarshan",
+    "name": "apoorvdarshan"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "film",
+    "ai",
+    "studio",
+    "blender",
+    "blood"
+  ],
+  "source": {
+    "repo": "https://github.com/apoorvdarshan/compilm"
+  },
+  "install": "git clone https://github.com/apoorvdarshan/compilm && cd compilm && ls films",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-29T23:35:07Z",
+  "updated_at": "2026-12-29T23:35:07Z",
+  "image": "https://raw.githubusercontent.com/apoorvdarshan/compilm/main/.github/readme/hero.gif"
+}
