@@ -1,0 +1,28 @@
+{
+  "id": "package/dapple",
+  "type": "package",
+  "name": "dapple — write anything in glass, light it and drop it",
+  "summary": "Write anything in glass, light it and drop it — ray tracing, physics and sound in Blood, on your CPU.",
+  "description": "Write anything in glass, light it and drop it: ray tracing, physics and sound in Blood on your CPU. `blood pkg fetch`, `blood build dapple.cli.main --opt 3 -o build/dapple`, `./build/dapple render \"Hello\" -o hello.png`; also at dapple.wlkr.si.",
+  "author": {
+    "handle": "wlkr-si",
+    "name": "wlkr-si"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "3d",
+    "raytracing",
+    "renderer",
+    "audio"
+  ],
+  "source": {
+    "repo": "https://github.com/wlkr-si/dapple"
+  },
+  "install": "git clone https://github.com/wlkr-si/dapple && cd dapple && blood pkg fetch && blood build dapple.cli.main --opt 3 -o build/dapple && ./build/dapple render \"Hello\" -o hello.png",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

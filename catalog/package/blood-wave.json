@@ -1,0 +1,27 @@
+{
+  "id": "package/blood-wave",
+  "type": "package",
+  "name": "blood-wave — waveform peaks as JSON, .dat or SVG",
+  "summary": "Waveform peaks from PCM and float WAV files, written as JSON, audiowaveform's .dat format or SVG.",
+  "description": "Waveform peaks from PCM and float WAV files, written as JSON, audiowaveform's .dat format or SVG. `blood test`, `blood build bwave.main -o blood-wave`.",
+  "author": {
+    "handle": "ibraschwan",
+    "name": "ibraschwan"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "waveform",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/ibraschwan/blood-wave"
+  },
+  "install": "git clone https://github.com/ibraschwan/blood-wave && cd blood-wave && blood test && blood build bwave.main -o blood-wave",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

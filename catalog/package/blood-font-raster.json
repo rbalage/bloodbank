@@ -1,0 +1,27 @@
+{
+  "id": "package/blood-font-raster",
+  "type": "package",
+  "name": "blood-font-raster — TrueType/OpenType/WOFF font engine",
+  "summary": "Pure-Blood TrueType/OpenType/WOFF font engine — analytic AA Bézier glyph rasterizer, GlyphCache and ShapedRunCache.",
+  "description": "A pure-Blood TrueType/OpenType/WOFF font engine: analytic AA Bézier glyph rasterizer, bounded GlyphCache and ShapedRunCache. `blood pkg add --name font_raster github:adonm/blood-font-raster@v0.2.0`.",
+  "author": {
+    "handle": "adonm",
+    "name": "adonm"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "tags": [
+    "font",
+    "rasterizer",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/adonm/blood-font-raster"
+  },
+  "install": "blood pkg add --name font_raster github:adonm/blood-font-raster@v0.2.0",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

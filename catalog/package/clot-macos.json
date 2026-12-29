@@ -1,0 +1,27 @@
+{
+  "id": "package/clot-macos",
+  "type": "package",
+  "name": "clot — 350 KB native macOS screen recorder + MCP server",
+  "summary": "350 KB native macOS screen recorder + MCP server in Blood & Objective-C.",
+  "description": "A 350 KB native macOS screen recorder with an MCP server (Blood & Objective-C). Homebrew: `brew install isthisben/tap/clot`.",
+  "author": {
+    "handle": "isthisben",
+    "name": "isthisben"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "recorder",
+    "macos",
+    "mcp"
+  ],
+  "source": {
+    "repo": "https://github.com/isthisben/clot"
+  },
+  "install": "brew install isthisben/tap/clot",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

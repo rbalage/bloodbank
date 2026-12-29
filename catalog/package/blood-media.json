@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-media",
+  "type": "package",
+  "name": "blood-media — pure-Blood FFmpeg stack",
+  "summary": "An all-in-one native media toolkit with a clean-room pure-Blood implementation of FFmpeg's container, codec, HDR, spatial audio, filter and pipeline stack.",
+  "description": "An all-in-one native media toolkit: a clean-room pure-Blood implementation of FFmpeg's container, codec, HDR, spatial audio, filter and pipeline stack (MP4/MKV/WebM/TS/MXF, HDR10+/Dolby Vision, FLAC, loudness, IAMF). Early workspace scaffold (0.1.0-dev). `blood build blood_media.main -o build/blood-media && ./build/blood-media summary`.",
+  "author": {
+    "handle": "mweinbach",
+    "name": "mweinbach"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "media",
+    "ffmpeg",
+    "codec",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/mweinbach/blood-media"
+  },
+  "install": "git clone https://github.com/mweinbach/blood-media && cd blood-media && blood check && blood build blood_media.main -o build/blood-media && ./build/blood-media summary",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

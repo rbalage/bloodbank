@@ -1,0 +1,27 @@
+{
+  "id": "package/clot-win",
+  "type": "package",
+  "name": "clot-win — Windows screen recorder with click zoom",
+  "summary": "A native Windows screen recorder with optional audio, smooth click zoom and click highlights — written in Blood.",
+  "description": "A native Windows screen recorder with optional audio, smooth click zoom and click highlights. Windows x64 ZIP release, or `blood build --release --opt z -o dist\\clot.exe`.",
+  "author": {
+    "handle": "vertopolkaLF",
+    "name": "vertopolkaLF"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "recorder",
+    "windows",
+    "zoom"
+  ],
+  "source": {
+    "repo": "https://github.com/vertopolkaLF/clot-win"
+  },
+  "install": "gh release download -R vertopolkaLF/clot-win -p 'clot-win-x64.zip' && unzip clot-win-x64.zip",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

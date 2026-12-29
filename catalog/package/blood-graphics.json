@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-graphics",
+  "type": "package",
+  "name": "blood-graphics — software graphics for Blood",
+  "summary": "Software graphics for Blood: render/model/ui by module, headless PPM/OBJ export (source-available APACHENC-1.0).",
+  "description": "Software graphics for Blood: render/model/ui by module, headless PPM/OBJ export. Source-available under APACHENC-1.0. `blood pkg add github:monikalnbo/blood-graphics@v0.1.0`.",
+  "author": {
+    "handle": "monikalnbo",
+    "name": "monikalnbo"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "3d",
+    "graphics",
+    "render",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/monikalnbo/blood-graphics"
+  },
+  "install": "blood pkg add github:monikalnbo/blood-graphics@v0.1.0",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

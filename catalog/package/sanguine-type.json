@@ -1,0 +1,27 @@
+{
+  "id": "package/sanguine-type",
+  "type": "package",
+  "name": "Sanguine — display typeface, terminal renderer and font generator",
+  "summary": "Custom display typeface, terminal renderer and font generator written in Blood.",
+  "description": "A custom display typeface, terminal renderer and font generator written in Blood. `./build.sh` typechecks, tests, builds the CLI and regenerates the fonts.",
+  "author": {
+    "handle": "MBemera",
+    "name": "MBemera"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "typeface",
+    "font",
+    "terminal"
+  ],
+  "source": {
+    "repo": "https://github.com/MBemera/sanguine"
+  },
+  "install": "git clone https://github.com/MBemera/sanguine && cd sanguine && ./build.sh",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

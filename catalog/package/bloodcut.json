@@ -1,0 +1,28 @@
+{
+  "id": "package/bloodcut",
+  "type": "package",
+  "name": "Bloodcut — HTML scenes to MP4 with its own H.264 and AAC encoders",
+  "summary": "HTML scenes to MP4, written in Blood, with its own H.264 and AAC encoders.",
+  "description": "Turns HTML scenes into MP4 — written in Blood with its own H.264 and AAC encoders. `scripts/get-gsap.sh`, `blood pkg fetch`, `blood build bloodcut.main --release -o ../out/bloodcut`.",
+  "author": {
+    "handle": "amrixahmad",
+    "name": "amrixahmad"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "html",
+    "h264",
+    "encoder"
+  ],
+  "source": {
+    "repo": "https://github.com/amrixahmad/bloodcut"
+  },
+  "install": "git clone https://github.com/amrixahmad/bloodcut && cd bloodcut && scripts/get-gsap.sh && mkdir -p out && blood pkg fetch && blood build bloodcut.main --release -o ../out/bloodcut",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

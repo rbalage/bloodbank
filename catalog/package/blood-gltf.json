@@ -1,0 +1,27 @@
+{
+  "id": "package/blood-gltf",
+  "type": "package",
+  "name": "blood-gltf — glTF 2.0 / GLB reader for Blood",
+  "summary": "A glTF 2.0 / GLB reader for Blood.",
+  "description": "A glTF 2.0 / GLB reader for Blood. `blood pkg add github:yusakman/blood-gltf@v0.1.0`.",
+  "author": {
+    "handle": "yusakman",
+    "name": "yusakman"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "3d",
+    "gltf",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/yusakman/blood-gltf"
+  },
+  "install": "blood pkg add github:yusakman/blood-gltf@v0.1.0",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

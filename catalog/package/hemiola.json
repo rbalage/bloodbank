@@ -1,0 +1,28 @@
+{
+  "id": "package/hemiola",
+  "type": "package",
+  "name": "hemiola — agent-first Strudel-style music engine",
+  "summary": "Agent-first Strudel-style music engine on Blood + PsychoScript.",
+  "description": "An agent-first Strudel-style music engine on Blood + PsychoScript. Linux x86-64 release tarball (hemiola-linux-x86_64.tar.gz) with a sha256 file; the `hem` binary ends up in ~/.local/bin.",
+  "author": {
+    "handle": "Trisert",
+    "name": "Trisert"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "AGPL-3.0",
+  "tags": [
+    "audio",
+    "music",
+    "engine",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/Trisert/hemiola"
+  },
+  "install": "gh release download -R Trisert/hemiola -p 'hemiola-linux-x86_64.tar.gz' && tar xzf hemiola-linux-x86_64.tar.gz && ln -sf \"$PWD/hemiola-linux-x86_64/rust/target/release/hem\" ~/.local/bin/hem",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

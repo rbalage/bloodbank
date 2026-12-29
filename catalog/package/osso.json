@@ -1,0 +1,28 @@
+{
+  "id": "package/osso",
+  "type": "package",
+  "name": "Osso — a music workstation for Apple Silicon Macs",
+  "summary": "A music workstation for Apple Silicon Macs, written in Blood: instruments, effects, piano roll, automation, audio tracks and a built-in tutorial.",
+  "description": "A music workstation for Apple Silicon Macs: instruments, effects, piano roll, automation, audio tracks and a built-in tutorial. `tools/make_app.sh` makes build/Osso.app (needs Xcode's command line tools).",
+  "author": {
+    "handle": "ThatOrJohn",
+    "name": "ThatOrJohn"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "GPL-3.0",
+  "tags": [
+    "audio",
+    "daw",
+    "macos",
+    "music"
+  ],
+  "source": {
+    "repo": "https://github.com/ThatOrJohn/osso"
+  },
+  "install": "git clone https://github.com/ThatOrJohn/osso && cd osso && tools/make_app.sh && open build/Osso.app",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-meshoptimizer",
+  "type": "package",
+  "name": "blood-meshoptimizer — mesh simplification and LOD for Blood",
+  "summary": "Mesh simplification, levels of detail (LOD), and vertex cache, overdraw and vertex fetch optimization for Blood — a port of meshoptimizer.",
+  "description": "Mesh simplification, levels of detail (LOD), and vertex cache, overdraw and vertex fetch optimization for Blood — a port of meshoptimizer. `blood pkg add github:lassenordahl/blood-meshoptimizer@v0.1.0 --name=blood_meshoptimizer`.",
+  "author": {
+    "handle": "lassenordahl",
+    "name": "lassenordahl"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "3d",
+    "mesh",
+    "lod",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/lassenordahl/blood-meshoptimizer"
+  },
+  "install": "blood pkg add github:lassenordahl/blood-meshoptimizer@v0.1.0 --name=blood_meshoptimizer",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

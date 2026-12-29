@@ -1,0 +1,28 @@
+{
+  "id": "package/bond",
+  "type": "package",
+  "name": "bond — a native Linux photo viewer",
+  "summary": "A native Linux photo viewer written in Blood: every photo becomes a BC7 copy the GPU reads directly, so zoom never waits on a decode.",
+  "description": "A native Linux photo viewer: every photo becomes a BC7 copy the GPU reads directly, so zoom never waits on a decode. `scripts/vendor`, then `blood check core native app`.",
+  "author": {
+    "handle": "blood-stack",
+    "name": "blood-stack"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "photo",
+    "viewer",
+    "linux",
+    "gpu"
+  ],
+  "source": {
+    "repo": "https://github.com/blood-stack/bond"
+  },
+  "install": "git clone https://github.com/blood-stack/bond && cd bond && scripts/vendor && blood check core native app",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

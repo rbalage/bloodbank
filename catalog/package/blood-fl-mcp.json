@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-fl-mcp",
+  "type": "package",
+  "name": "blood-fl-mcp — MCP server for FL Studio",
+  "summary": "An MCP server for FL Studio on Apple Silicon, written in Blood: control the live mixer, arrange songs and audition edits with 48 tools.",
+  "description": "An MCP server for FL Studio on Apple Silicon, written in Blood: control the live mixer, arrange songs and audition edits with 48 tools. `./check.sh` then `install -m 755 bin/blood-fl-mcp \"$HOME/.local/bin/blood-fl-mcp\"`.",
+  "author": {
+    "handle": "ayayaQ",
+    "name": "ayayaQ"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "tags": [
+    "audio",
+    "flstudio",
+    "mcp",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/ayayaQ/blood-fl-mcp"
+  },
+  "install": "git clone https://github.com/ayayaQ/blood-fl-mcp.git && cd blood-fl-mcp && ./check.sh && install -m 755 bin/blood-fl-mcp \"$HOME/.local/bin/blood-fl-mcp\"",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

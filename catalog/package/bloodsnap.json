@@ -1,0 +1,28 @@
+{
+  "id": "package/bloodsnap",
+  "type": "package",
+  "name": "Bloodsnap — 715 KB screenshot & 4K 120 fps recorder",
+  "summary": "715 KB, <1 MB idle RAM screenshot & 4K 120 fps recorder with editor, mic mixer and CLI — Windows (experimental macOS/Linux).",
+  "description": "A 715 KB screenshot and 4K 120 fps recorder with an editor, mic mixer and CLI; under 1 MB idle RAM. Windows (experimental macOS/Linux). `blood check`, `blood test`, then `powershell -ExecutionPolicy Bypass -File tools\\build.ps1`.",
+  "author": {
+    "handle": "navinor",
+    "name": "navinor"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "capture",
+    "windows",
+    "recorder",
+    "screenshot"
+  ],
+  "source": {
+    "repo": "https://github.com/navinor/bloodsnap"
+  },
+  "install": "git clone https://github.com/navinor/bloodsnap && cd bloodsnap && blood check && powershell -ExecutionPolicy Bypass -File tools\\build.ps1",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

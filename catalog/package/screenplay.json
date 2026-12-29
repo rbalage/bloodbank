@@ -1,0 +1,28 @@
+{
+  "id": "package/screenplay",
+  "type": "package",
+  "name": "Screenplay — scripted screen recordings of web apps",
+  "summary": "Scripted, agent-friendly screen recordings of web apps with smooth cursor, zoom and framing — runs headless.",
+  "description": "Write a small script and get a recording of a web app: smooth cursor, zoom and framing, no browser window in the way — runs headless. `npm install`, then `node dist/cli.js record examples/hero.ts`.",
+  "author": {
+    "handle": "kevmok",
+    "name": "kevmok"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "recording",
+    "web",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/kevmok/screenplay"
+  },
+  "install": "git clone https://github.com/kevmok/screenplay && cd screenplay && npm install && node dist/cli.js record examples/hero.ts",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

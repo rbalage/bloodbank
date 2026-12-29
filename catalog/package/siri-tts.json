@@ -1,0 +1,28 @@
+{
+  "id": "package/siri-tts",
+  "type": "package",
+  "name": "siri-tts — Siri voices from the command line",
+  "summary": "On-device text-to-speech for Apple silicon Macs: Siri voices from the command line or a local HTTP API, WAV/CAF/PCM export and word timings.",
+  "description": "On-device text-to-speech for Apple silicon Macs: Siri voices from the command line or a local HTTP API, export WAV, CAF or PCM, and get word timings. Download siri-tts-0.1.0-arm64.zip from the release, verify the sha256, unzip and run `./siri-tts -o hello.wav \"Hello from my Mac.\"`.",
+  "author": {
+    "handle": "harsh2204",
+    "name": "harsh2204"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "tts",
+    "voice",
+    "macos",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/harsh2204/siri-tts"
+  },
+  "install": "gh release download -R harsh2204/siri-tts -p 'siri-tts-*-arm64.zip' && unzip siri-tts-*-arm64.zip && cd siri-tts-*-arm64 && ./siri-tts -o hello.wav \"Hello from my Mac.\"",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

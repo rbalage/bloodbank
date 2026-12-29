@@ -1,0 +1,28 @@
+{
+  "id": "package/phonema",
+  "type": "package",
+  "name": "phonema — Whisper speech-to-text in pure Blood",
+  "summary": "Pure-Blood Whisper GGML speech-to-text inference engine and mixed-precision Q4_0 model shrinker (zero FFI, zero unsafe).",
+  "description": "Pure-Blood Whisper GGML speech-to-text inference engine and mixed-precision Q4_0 model shrinker — zero FFI, zero unsafe, zero host I/O. `blood pkg add github:tedin7/phonema@v0.2.0 --caps Scheduler`.",
+  "author": {
+    "handle": "tedin7",
+    "name": "tedin7"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "whisper",
+    "speech",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/tedin7/phonema"
+  },
+  "install": "blood pkg add github:tedin7/phonema@v0.2.0 --caps Scheduler",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

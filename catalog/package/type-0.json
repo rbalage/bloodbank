@@ -1,0 +1,27 @@
+{
+  "id": "package/type-0",
+  "type": "package",
+  "name": "type-0 — a variable typeface written in Blood",
+  "summary": "A variable typeface written in Blood, with a slider that makes it bleed.",
+  "description": "A variable typeface written in Blood, with a slider that makes it bleed. Build: `type-0-mono/build.sh`.",
+  "author": {
+    "handle": "CassiusKiani",
+    "name": "CassiusKiani"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "typeface",
+    "font",
+    "variable"
+  ],
+  "source": {
+    "repo": "https://github.com/CassiusKiani/type-0"
+  },
+  "install": "git clone https://github.com/CassiusKiani/type-0 && cd type-0 && type-0-mono/build.sh",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

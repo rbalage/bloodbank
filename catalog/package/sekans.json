@@ -1,0 +1,28 @@
+{
+  "id": "package/sekans",
+  "type": "package",
+  "name": "sekans — visual screen-sequence review studio",
+  "summary": "Visual screen-sequence review studio, live web & iOS Simulator inspector, and bidirectional MCP workbench for any coding agent.",
+  "description": "A visual screen-sequence review studio, live web and iOS Simulator inspector, and bidirectional MCP workbench for any coding agent. Build the Blood part (`cd blood && blood pkg fetch && blood build --release -o sekans`) then `npm link`.",
+  "author": {
+    "handle": "bilalbayram",
+    "name": "bilalbayram"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "review",
+    "web",
+    "mcp",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/bilalbayram/sekans"
+  },
+  "install": "git clone https://github.com/bilalbayram/sekans.git && cd sekans && (cd blood && blood pkg fetch && blood build --release -o sekans) && npm link",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

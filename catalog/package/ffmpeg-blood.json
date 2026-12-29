@@ -1,0 +1,28 @@
+{
+  "id": "package/ffmpeg-blood",
+  "type": "package",
+  "name": "ffmpeg-blood — ffmpeg/ffprobe acceleration layer",
+  "summary": "Drop-in Apple Silicon & cross-machine ffmpeg/ffprobe acceleration layer in Blood with sub-ms native ffprobe & +faststart fast-paths.",
+  "description": "A drop-in ffmpeg/ffprobe acceleration layer (Apple Silicon and cross-machine) in Blood: sub-ms native ffprobe and +faststart fast paths. `blood build --release --lto thin -o ./ffmpeg-blood`, then `./install.sh` (or `--replace-path-shims`).",
+  "author": {
+    "handle": "adityuhkapoor",
+    "name": "adityuhkapoor"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "ffmpeg",
+    "cli",
+    "macos"
+  ],
+  "source": {
+    "repo": "https://github.com/adityuhkapoor/ffmpeg-blood"
+  },
+  "install": "git clone https://github.com/adityuhkapoor/ffmpeg-blood && cd ffmpeg-blood && blood build --release --lto thin -o ./ffmpeg-blood && ./install.sh",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

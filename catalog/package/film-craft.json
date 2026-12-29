@@ -1,0 +1,27 @@
+{
+  "id": "package/film-craft",
+  "type": "package",
+  "name": "Sanguine — film craft in plain words, and a film prompt linter",
+  "summary": "A library of film craft in plain words, and a linter for film prompts — written in Blood.",
+  "description": "A library of film craft in plain words, and a linter for film prompts. `blood build sanguine.main -o ./sanguine`, then `./sanguine check`.",
+  "author": {
+    "handle": "DomGrieco",
+    "name": "DomGrieco"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "film",
+    "prompts",
+    "linter"
+  ],
+  "source": {
+    "repo": "https://github.com/DomGrieco/sanguine"
+  },
+  "install": "git clone https://github.com/DomGrieco/sanguine && cd sanguine && blood build sanguine.main -o ./sanguine && ./sanguine check",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

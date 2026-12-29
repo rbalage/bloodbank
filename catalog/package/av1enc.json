@@ -1,0 +1,27 @@
+{
+  "id": "package/av1enc",
+  "type": "package",
+  "name": "av1enc — a fast AV1 encoder in Blood",
+  "summary": "A fast AV1 encoder written in Blood: Y4M in, IVF out.",
+  "description": "A fast AV1 encoder: Y4M in, IVF out. Linux x86-64 release tarball (v0.1.0) with a sha256 file.",
+  "author": {
+    "handle": "librelifecode",
+    "name": "librelifecode"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "GPL-3.0",
+  "tags": [
+    "video",
+    "av1",
+    "encoder"
+  ],
+  "source": {
+    "repo": "https://github.com/librelifecode/av1enc"
+  },
+  "install": "gh release download -R librelifecode/av1enc -p 'av1enc-*-linux-x86_64.tar.gz' && tar -xzf av1enc-*-linux-x86_64.tar.gz",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

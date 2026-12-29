@@ -1,0 +1,26 @@
+{
+  "id": "package/clot-draw",
+  "type": "package",
+  "name": "clot — macOS screenshot app you can draw on",
+  "summary": "A fast macOS screenshot app you can draw on, written in Blood.",
+  "description": "A fast macOS screenshot app you can draw on. `tools/bundle.sh` then `open build/clot.app` (optional `tools/certificate.sh` once for signing).",
+  "author": {
+    "handle": "praffiii",
+    "name": "praffiii"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "screenshot",
+    "macos"
+  ],
+  "source": {
+    "repo": "https://github.com/praffiii/clot"
+  },
+  "install": "git clone https://github.com/praffiii/clot && cd clot && tools/bundle.sh && open build/clot.app",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-metal",
+  "type": "package",
+  "name": "blood-metal — an Apple Silicon Metal 4 stack in Blood",
+  "summary": "End-to-end Apple Silicon Metal 4 stack in Blood: MSL 4.1 compiler, ObjC runtime, graph compiler, model runner and training framework.",
+  "description": "An end-to-end Apple Silicon Metal 4 stack in Blood: MSL 4.1 compiler, ObjC MRC runtime, graph compiler, model runner and training framework. `blood build blood_metal.main -o ./blood-metal/blood-metal` (then blood-model and blood-metal-train).",
+  "author": {
+    "handle": "mweinbach",
+    "name": "mweinbach"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "metal",
+    "gpu",
+    "macos",
+    "compiler"
+  ],
+  "source": {
+    "repo": "https://github.com/mweinbach/blood-metal"
+  },
+  "install": "git clone https://github.com/mweinbach/blood-metal && cd blood-metal && blood build blood_metal.main -o ./blood-metal/blood-metal",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

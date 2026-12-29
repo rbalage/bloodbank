@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-audio",
+  "type": "package",
+  "name": "blood-audio — agent-native procedural audio, SFX and music studio",
+  "summary": "Agent-native procedural audio, SFX and music studio in Blood (CLI + MCP).",
+  "description": "An agent-native procedural audio, SFX and music studio in Blood with a CLI and an MCP server. `tools/build.sh` builds build/blood-audio — one program without libraries of its own.",
+  "author": {
+    "handle": "machillef",
+    "name": "machillef"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "sfx",
+    "music",
+    "mcp"
+  ],
+  "source": {
+    "repo": "https://github.com/machillef/blood-audio"
+  },
+  "install": "git clone https://github.com/machillef/blood-audio && cd blood-audio && tools/build.sh",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

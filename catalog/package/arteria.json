@@ -1,0 +1,28 @@
+{
+  "id": "package/arteria",
+  "type": "package",
+  "name": "Arteria — motion graphics for agents",
+  "summary": "Motion graphics for agents: one JSON file in, one MP4 out. Written in Blood.",
+  "description": "One JSON file in, one MP4 out. Written in Blood; the Windows installer is a single PowerShell line.",
+  "author": {
+    "handle": "regueiroangel",
+    "name": "regueiroangel"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "motion",
+    "json",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/regueiroangel/arteria"
+  },
+  "install": "irm https://raw.githubusercontent.com/regueiroangel/arteria/main/install.ps1 | iex",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

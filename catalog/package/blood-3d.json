@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-3d",
+  "type": "package",
+  "name": "blood-3d — agent-native 3D scene runtime + headless renderer",
+  "summary": "Agent-native 3D scene runtime, glTF/headless renderer, and MCP+CLI in Blood — animation previews and headless replay.",
+  "description": "An agent-native 3D scene runtime with a glTF/headless renderer, animation previews, headless replay and shared CLI/MCP scene tools. `tools/build.sh` then `build/blood-3d install-mcp`.",
+  "author": {
+    "handle": "machillef",
+    "name": "machillef"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "3d",
+    "gltf",
+    "mcp",
+    "renderer"
+  ],
+  "source": {
+    "repo": "https://github.com/machillef/blood-3d"
+  },
+  "install": "git clone https://github.com/machillef/blood-3d && cd blood-3d && tools/build.sh && build/blood-3d install-mcp",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

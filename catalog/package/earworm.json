@@ -1,0 +1,27 @@
+{
+  "id": "package/earworm",
+  "type": "package",
+  "name": "earworm — compose looping music as code",
+  "summary": "Compose looping music for games and sites as code — built for agents.",
+  "description": "Compose looping music for games and sites as code, built for agents. `./install.sh`, `earworm samples quarry` downloads the recordings a piece plays, `earworm render quarry` renders it.",
+  "author": {
+    "handle": "hex248",
+    "name": "hex248"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "music",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/hex248/earworm"
+  },
+  "install": "git clone https://github.com/hex248/earworm && cd earworm && ./install.sh && earworm render quarry",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "package/bloodmesh",
+  "type": "package",
+  "name": "bloodmesh — parametric 3D modeling engine",
+  "summary": "Parametric 3D modeling engine in Blood: CLI, MCP server, .bmesh recipes, PNG previews, native viewer and exporters.",
+  "description": "A parametric 3D modeling engine in Blood: CLI, MCP server, .bmesh recipes, PNG previews, a native 3D viewer and exporters. `blood build bloodmesh.main -o bloodmesh.exe`, then `--scene escenas/engranaje.json eval escenas/engranaje.bmesh --preview out.png`.",
+  "author": {
+    "handle": "yadieldanger",
+    "name": "yadieldanger"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "3d",
+    "modeling",
+    "mcp",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/yadieldanger/bloodmesh"
+  },
+  "install": "git clone https://github.com/yadieldanger/bloodmesh && cd bloodmesh && blood build bloodmesh.main -o bloodmesh.exe",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

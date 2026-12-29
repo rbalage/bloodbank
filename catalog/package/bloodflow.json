@@ -1,0 +1,27 @@
+{
+  "id": "package/bloodflow",
+  "type": "package",
+  "name": "Bloodflow — watch folders, run media files through a flow",
+  "summary": "Watches folders and sends each media file through a flow you draw: convert, clean up, rename, replace — small, sandboxed, self-hosted.",
+  "description": "Watches folders and sends each media file through a flow you draw: convert, clean up, rename, replace. Small, sandboxed, self-hosted. `tools/install-blood.sh` installs Blood; `blood build bloodflow.main -o build/bloodflow` then `BF_DATA=/tmp/bloodflow bloodflow`.",
+  "author": {
+    "handle": "turdutra",
+    "name": "turdutra"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "media",
+    "automation",
+    "pipeline"
+  ],
+  "source": {
+    "repo": "https://github.com/turdutra/bloodflow"
+  },
+  "install": "git clone https://github.com/turdutra/bloodflow && cd bloodflow && tools/install-blood.sh && blood build bloodflow.main -o build/bloodflow && PATH=$PWD/build:$PATH BF_DATA=/tmp/bloodflow bloodflow",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

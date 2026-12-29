@@ -1,0 +1,27 @@
+{
+  "id": "package/burst",
+  "type": "package",
+  "name": "burst — Print-key X11 screenshots and WebM clips",
+  "summary": "Print-key X11 screenshots and WebM clips in Blood: drag a box, get a bordered PNG on the clipboard or a clip.",
+  "description": "Print-key X11 screenshots and WebM clips in Blood: drag a box, get a bordered PNG on the clipboard or a clip. `blood pkg lock` then `bash scripts/install.sh`.",
+  "author": {
+    "handle": "blood-stack",
+    "name": "blood-stack"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "screenshot",
+    "linux",
+    "webm"
+  ],
+  "source": {
+    "repo": "https://github.com/blood-stack/burst"
+  },
+  "install": "git clone https://github.com/blood-stack/burst && cd burst && blood pkg lock && bash scripts/install.sh",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

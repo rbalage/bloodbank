@@ -1,0 +1,28 @@
+{
+  "id": "package/kontur",
+  "type": "package",
+  "name": "Kontur — convert PNG, JPG and WebP to editable SVG",
+  "summary": "Convert PNG, JPG and WebP to editable SVG — offline image tracer and vectorizer in Blood, with radial gradients and translucent layers.",
+  "description": "An offline image tracer and vectorizer in Blood: PNG, JPG and WebP to editable SVG with radial gradients, translucent layers and native SVG shapes. `npm ci`, then `npm test`.",
+  "author": {
+    "handle": "mikkelkrogsholm",
+    "name": "mikkelkrogsholm"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "image",
+    "svg",
+    "vector",
+    "tracer"
+  ],
+  "source": {
+    "repo": "https://github.com/mikkelkrogsholm/kontur"
+  },
+  "install": "git clone https://github.com/mikkelkrogsholm/kontur && cd kontur && npm ci && npm test",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "package/bframes",
+  "type": "package",
+  "name": "bframes — a programmatic video framework in Blood",
+  "summary": "fframes, but in Blood — a programmatic video framework written 100% in Blood: 1080p renders, audio-reactive motion, score + narrator.",
+  "description": "fframes, but in Blood: a programmatic video framework written 100% in Blood — 1080p renders, 300-frame hello world, a 46 s launch film with score and narrator, audio-reactive motion. `blood build -o build/bframes bframes.cli.main`, then `./build/bframes render hello.main out/hello.mp4`.",
+  "author": {
+    "handle": "DECRUX9812",
+    "name": "DECRUX9812"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "video",
+    "framework",
+    "render",
+    "audio"
+  ],
+  "source": {
+    "repo": "https://github.com/DECRUX9812/bframes"
+  },
+  "install": "git clone https://github.com/DECRUX9812/bframes && cd bframes && blood build -o build/bframes bframes.cli.main && ./build/bframes render hello.main out/hello.mp4",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

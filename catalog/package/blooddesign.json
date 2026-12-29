@@ -1,0 +1,28 @@
+{
+  "id": "package/blooddesign",
+  "type": "package",
+  "name": "blooddesign — a design tool where you and any AI model share a canvas",
+  "summary": "A design tool where you and any AI model work on the same canvas — self-hosted, with MCP for coding agents.",
+  "description": "A design tool where you and any AI model work on the same canvas — self-hosted, with MCP for coding agents. One-line installer then `blooddesign local`.",
+  "author": {
+    "handle": "anything-that-has-blood",
+    "name": "anything-that-has-blood"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "design",
+    "mcp",
+    "agents",
+    "canvas"
+  ],
+  "source": {
+    "repo": "https://github.com/anything-that-has-blood/blooddesign"
+  },
+  "install": "curl -fsSL https://github.com/anything-that-has-blood/blooddesign/releases/latest/download/install.sh | sh && blooddesign local",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

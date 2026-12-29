@@ -1,0 +1,28 @@
+{
+  "id": "package/bitstream",
+  "type": "package",
+  "name": "bitstream.blood — H.264/H.265 bitstream headers in pure Blood",
+  "summary": "H.264 and H.265 Annex B headers, picture order and reference tracking in pure Blood — no dependencies or I/O.",
+  "description": "H.264 and H.265 Annex B headers, picture order (POC) and reference tracking in pure Blood; no dependencies or I/O. Add it as a package: `blood pkg add github:rvben/bitstream.blood@v0.1.0 --name bitstream`.",
+  "author": {
+    "handle": "rvben",
+    "name": "rvben"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "h264",
+    "h265",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/rvben/bitstream.blood"
+  },
+  "install": "blood pkg add github:rvben/bitstream.blood@v0.1.0 --name bitstream",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

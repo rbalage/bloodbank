@@ -1,0 +1,27 @@
+{
+  "id": "package/matteframe",
+  "type": "package",
+  "name": "Matteframe — a 16:9 guide for screen recording on a Mac",
+  "summary": "A simple 16:9 guide for screen recording on a Mac, written in Blood.",
+  "description": "A simple 16:9 guide for screen recording on a Mac, written in Blood. Homebrew cask: `brew install --cask blankeos/tap/matteframe`.",
+  "author": {
+    "handle": "Blankeos",
+    "name": "Blankeos"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "macos",
+    "recording",
+    "utility"
+  ],
+  "source": {
+    "repo": "https://github.com/Blankeos/matteframe"
+  },
+  "install": "brew install --cask blankeos/tap/matteframe",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

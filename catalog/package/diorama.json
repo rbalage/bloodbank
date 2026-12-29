@@ -1,0 +1,28 @@
+{
+  "id": "package/diorama",
+  "type": "package",
+  "name": "diorama — a 2.5D stage editor for painted scenes",
+  "summary": "Experimental 2.5D stage editor for painted scenes, with CLI and MCP support.",
+  "description": "An experimental 2.5D stage editor for painted scenes with CLI and MCP support. `blood build -o build/diorama --release` then `./build/diorama guide` walks through how a stage works.",
+  "author": {
+    "handle": "machillef",
+    "name": "machillef"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "3d",
+    "stage",
+    "mcp",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/machillef/diorama-public"
+  },
+  "install": "git clone https://github.com/machillef/diorama-public && cd diorama-public && blood build -o build/diorama --release && ./build/diorama guide",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

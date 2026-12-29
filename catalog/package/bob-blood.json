@@ -1,0 +1,28 @@
+{
+  "id": "package/bob-blood",
+  "type": "package",
+  "name": "bob — 3D modeling, lighting and rendering for AI agents",
+  "summary": "A 3D modeling, lighting and rendering engine for AI agents — one 1.16 MB file, no dependencies.",
+  "description": "A 3D modeling, lighting and rendering engine for AI agents: one 1.16 MB file, no dependencies. Built with Bazel against a rattle checkout (`bazel build //:bob`).",
+  "author": {
+    "handle": "mafshin",
+    "name": "mafshin"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "3d",
+    "modeling",
+    "renderer",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/mafshin/bob-blood"
+  },
+  "install": "git clone https://github.com/mafshin/bob-blood && cd bob-blood && ln -s /path/to/rattle third_party/rattle && bazel build //:bob",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

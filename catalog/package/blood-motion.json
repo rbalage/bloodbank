@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-motion",
+  "type": "package",
+  "name": "blood-motion — an agent skill for animated vector explainers",
+  "summary": "An agent skill for animated vector explainers in Blood with narration, music, sound effects and verified MP4 exports.",
+  "description": "An agent skill for animated vector explainers in Blood with narration, music, sound effects and verified MP4 exports. Install: `npx skills add alexanderop/blood-motion --skill blood-motion -g -a codex`.",
+  "author": {
+    "handle": "alexanderop",
+    "name": "alexanderop"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "skill",
+    "motion",
+    "agents",
+    "video"
+  ],
+  "source": {
+    "repo": "https://github.com/alexanderop/blood-motion"
+  },
+  "install": "npx skills add alexanderop/blood-motion --skill blood-motion -g -a codex",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "package/vice-86",
+  "type": "package",
+  "name": "VICE-86 — zero-GC Miami Synthwave analog synthesizer",
+  "summary": "VICE-86 — Zero-GC Miami Synthwave polyphonic analog synthesizer powered by Blood WebAssembly.",
+  "description": "VICE-86: a zero-GC Miami Synthwave polyphonic analog synthesizer powered by Blood WebAssembly. Serve the public/ folder: `python3 -m http.server 8086 --directory public`.",
+  "author": {
+    "handle": "FarhanH141",
+    "name": "FarhanH141"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "audio",
+    "synth",
+    "wasm"
+  ],
+  "source": {
+    "repo": "https://github.com/FarhanH141/vice-86"
+  },
+  "install": "git clone https://github.com/FarhanH141/vice-86 && cd vice-86 && python3 -m http.server 8086 --directory public",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "package/veinwave",
+  "type": "package",
+  "name": "veinwave — agent-first deterministic music engine",
+  "summary": "Agent-first deterministic music engine, CLI and MCP server written in Blood.",
+  "description": "An agent-first deterministic music engine, CLI and MCP server written in Blood. `blood build app/veinwave -o ./veinwave` (or `blood run app/veinwave -- help`).",
+  "author": {
+    "handle": "anshuishere",
+    "name": "anshuishere"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "music",
+    "mcp",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/anshuishere/veinwave"
+  },
+  "install": "git clone https://github.com/anshuishere/veinwave && cd veinwave && blood build app/veinwave -o ./veinwave",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

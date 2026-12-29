@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-edit",
+  "type": "package",
+  "name": "blood-edit — a film editor for agents",
+  "summary": "A film editor for agents, written in Blood: check, still, sheet, sound, render, review, mouth, pace.",
+  "description": "A film editor for agents written in Blood: `blood-edit check edit.json`, `still` (one finished frame), `sheet` (many small frames), `sound` (mastered mix), `render film.mp4`, `review` (measure a finished film), `mouth` (lip sync), `pace`.",
+  "author": {
+    "handle": "patrickhaahr",
+    "name": "patrickhaahr"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "GPL-3.0",
+  "tags": [
+    "video",
+    "editor",
+    "agents",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/patrickhaahr/blood-edit"
+  },
+  "install": "git clone https://github.com/patrickhaahr/blood-edit && cd blood-edit && blood build",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

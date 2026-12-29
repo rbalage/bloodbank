@@ -1,0 +1,28 @@
+{
+  "id": "package/crimson",
+  "type": "package",
+  "name": "Crimson — type a line, get a film",
+  "summary": "Type a line, get a film: an open-source video maker for Mac, Windows and Linux — AI film, 3D worlds, titles, voices and music on one timeline.",
+  "description": "Type a line, get a film: an open-source video maker for Mac, Windows and Linux — AI film, 3D worlds, titles, voices and music on one timeline. Cut by hand or let your agent do it (MCP). `./scripts/build.sh` builds bin/crimson; `./scripts/build-macos-app.sh` bundles Crimson.app with Bloodshot on Apple silicon.",
+  "author": {
+    "handle": "designxdevelop",
+    "name": "designxdevelop"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "editor",
+    "mcp",
+    "ai"
+  ],
+  "source": {
+    "repo": "https://github.com/designxdevelop/dxd-crimson"
+  },
+  "install": "git clone https://github.com/designxdevelop/dxd-crimson && cd dxd-crimson && ./scripts/build.sh && ./bin/crimson app",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

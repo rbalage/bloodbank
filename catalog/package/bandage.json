@@ -1,0 +1,27 @@
+{
+  "id": "package/bandage",
+  "type": "package",
+  "name": "bandage — write music as text",
+  "summary": "Write music as text: a music package for Blood that plays your page and finds the notes that get lost.",
+  "description": "Write music as text: a music package for Blood that plays your page and finds the notes that get lost. `blood pkg add github:Yabuk/bandage@v0.1.0 --caps .Fs`.",
+  "author": {
+    "handle": "Yabuk",
+    "name": "Yabuk"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "music",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/Yabuk/bandage"
+  },
+  "install": "blood pkg add github:Yabuk/bandage@v0.1.0 --caps .Fs",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

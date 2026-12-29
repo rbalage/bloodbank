@@ -1,0 +1,27 @@
+{
+  "id": "package/bloodmoon",
+  "type": "package",
+  "name": "Bloodmoon — a physically-based path tracer in Blood",
+  "summary": "A physically-based path tracer written entirely in Blood.",
+  "description": "A physically-based path tracer written entirely in Blood. `blood run bloodmoon.main -- render cornell renders/cornell.png` or `-- render democracy-monument renders/x.png --width 960 --height 540 --samples 64`; `blood run bloodmoon.main -- list`.",
+  "author": {
+    "handle": "Tanaboonnnnn",
+    "name": "Tanaboonnnnn"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "3d",
+    "pathtrace",
+    "renderer"
+  ],
+  "source": {
+    "repo": "https://github.com/Tanaboonnnnn/bloodmoon"
+  },
+  "install": "git clone https://github.com/Tanaboonnnnn/bloodmoon && cd bloodmoon && blood run bloodmoon.main -- list",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

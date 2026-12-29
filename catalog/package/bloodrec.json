@@ -1,0 +1,27 @@
+{
+  "id": "package/bloodrec",
+  "type": "package",
+  "name": "BloodRec — Windows screen recorder with audio mixing",
+  "summary": "Native Windows screen recorder built with Blood and C: capture monitors or windows, mix system audio and mic, record MP4 with AMD AMF or Media Foundation.",
+  "description": "A native Windows screen recorder built with Blood and C: capture monitors or windows, mix system audio and microphone input, record MP4 with AMD AMF or Media Foundation. Build with `.\\build.ps1`.",
+  "author": {
+    "handle": "LuizAugustoFH-77",
+    "name": "LuizAugustoFH-77"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "recorder",
+    "windows",
+    "audio"
+  ],
+  "source": {
+    "repo": "https://github.com/LuizAugustoFH-77/BloodRec"
+  },
+  "install": "git clone https://github.com/LuizAugustoFH-77/BloodRec && cd BloodRec && .\\build.ps1",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

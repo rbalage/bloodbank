@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-vad",
+  "type": "package",
+  "name": "blood-vad — Silero VAD in Blood (20 KB WebAssembly)",
+  "summary": "Voice detection for browsers and servers: Silero VAD in Blood, as a 20 KB WebAssembly module.",
+  "description": "Voice detection for browsers and servers: Silero VAD in Blood, as a 20 KB WebAssembly module. `npm install blood-vad`.",
+  "author": {
+    "handle": "y0u-0",
+    "name": "y0u-0"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "vad",
+    "wasm",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/y0u-0/blood-vad"
+  },
+  "install": "npm install blood-vad",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

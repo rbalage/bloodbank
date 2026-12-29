@@ -1,0 +1,28 @@
+{
+  "id": "package/mud",
+  "type": "package",
+  "name": "MUD — build native audio plugins with your AI coding agent",
+  "summary": "Build native audio plugins with your AI coding agent: MUD compiles real-time DSP and GPU-powered editors into VST3, Audio Units and standalone apps.",
+  "description": "Build native audio plugins with your AI coding agent: MUD compiles real-time DSP and GPU-powered editors into VST3, Audio Units and standalone apps; test effects and synths on real audio. One-line installer: `curl -fsSL https://mud.omarov.sh/install.sh | sh`.",
+  "author": {
+    "handle": "Mergemat",
+    "name": "Mergemat"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "plugins",
+    "vst",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/Mergemat/mud"
+  },
+  "install": "curl -fsSL https://mud.omarov.sh/install.sh | sh",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "package/ffrblood",
+  "type": "package",
+  "name": "ffrblood — fframes ported to pure Blood",
+  "summary": "Native pure-Blood port of fframes v1.5.0: animations, TrueType vector text, SVG rasterization, PNG stills, H.264/MP4 video.",
+  "description": "A native pure-Blood port of fframes v1.5.0: animations, TrueType vector text, SVG rasterization, PNG stills and H.264/MP4 video. `blood build`, then `ffrblood.exe render --width 640 --height 360 --fps 30 --seconds 4 --output out\\hello.mp4` (Windows CLI).",
+  "author": {
+    "handle": "yadieldanger",
+    "name": "yadieldanger"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "video",
+    "framework",
+    "text",
+    "mp4"
+  ],
+  "source": {
+    "repo": "https://github.com/yadieldanger/ffrblood"
+  },
+  "install": "git clone https://github.com/yadieldanger/ffrblood && cd ffrblood && blood build && .\\ffrblood.exe render --seconds 4 --output out\\hello.mp4",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "package/bloodscreen",
+  "type": "package",
+  "name": "Bloodscreen — screen recorder and demo editor for Windows 11",
+  "summary": "Screen recorder and demo editor for Windows 11, written in Blood — OpenScreen rewritten: no Electron, no ffmpeg.",
+  "description": "A screen recorder and demo editor for Windows 11, written in Blood: OpenScreen rewritten — no Electron, no ffmpeg. Needs the OpenScreen repo for wallpapers/pointers (`python tools/make_assets.py ../openscreen`), then `b.ps1 dist`.",
+  "author": {
+    "handle": "tuancookiez-hub",
+    "name": "tuancookiez-hub"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "recorder",
+    "windows",
+    "demo"
+  ],
+  "source": {
+    "repo": "https://github.com/tuancookiez-hub/bloodscreen"
+  },
+  "install": "git clone https://github.com/tuancookiez-hub/bloodscreen && cd bloodscreen && powershell -ExecutionPolicy Bypass -File b.ps1 dist",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

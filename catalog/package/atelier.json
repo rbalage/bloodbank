@@ -1,0 +1,28 @@
+{
+  "id": "package/atelier",
+  "type": "package",
+  "name": "Atelier — a quick picture viewer and editor for the Mac, with Vim's keys",
+  "summary": "A quick picture viewer and editor for the Mac, with Vim's keys — written in Blood.",
+  "description": "A quick picture viewer and editor for the Mac with Vim's keys: collage layout, 28 themes, full keyboard or mouse control. Download atelier.dmg from the releases (Apple silicon Mac).",
+  "author": {
+    "handle": "saral-gupta7",
+    "name": "saral-gupta7"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "photo",
+    "editor",
+    "macos",
+    "vim"
+  ],
+  "source": {
+    "repo": "https://github.com/saral-gupta7/atelier"
+  },
+  "install": "curl -L -o ~/Downloads/atelier.dmg https://atelier.srlgpta.xyz/atelier.dmg && open ~/Downloads/atelier.dmg",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

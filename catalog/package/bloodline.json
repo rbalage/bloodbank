@@ -1,0 +1,28 @@
+{
+  "id": "package/bloodline",
+  "type": "package",
+  "name": "Bloodline — a Mac video editor where every block can be a script",
+  "summary": "A small video editor for the Mac where any block on the timeline can be a script — save it and the block reloads in about 0.2 seconds.",
+  "description": "A small video editor for the Mac where any block on the timeline can be a script; save it and the block reloads in about 0.2 seconds. `./setup`, `./install`, then `bloodline example`.",
+  "author": {
+    "handle": "iway1",
+    "name": "iway1"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "editor",
+    "macos",
+    "script"
+  ],
+  "source": {
+    "repo": "https://github.com/iway1/bloodline"
+  },
+  "install": "git clone https://github.com/iway1/bloodline.git && cd bloodline && ./setup && ./install && bloodline example",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

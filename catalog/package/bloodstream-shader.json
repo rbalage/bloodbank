@@ -1,0 +1,27 @@
+{
+  "id": "package/bloodstream-shader",
+  "type": "package",
+  "name": "bloodstream — a standalone shader engine for Marrow",
+  "summary": "Standalone shader engine for Marrow in Blood (MIT).",
+  "description": "A standalone shader engine for Marrow in Blood. Needs the Marrow SDK: `marrow test . --sdk ../marrow`, `marrow fuse --compile . --sdk ../marrow -o bloodstream.clot`.",
+  "author": {
+    "handle": "MarrowMC",
+    "name": "MarrowMC"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "shaders",
+    "engine",
+    "marrow"
+  ],
+  "source": {
+    "repo": "https://github.com/MarrowMC/bloodstream"
+  },
+  "install": "git clone https://github.com/MarrowMC/bloodstream && cd bloodstream && marrow test . --sdk ../marrow",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

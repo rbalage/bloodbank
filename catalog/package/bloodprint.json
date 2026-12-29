@@ -1,0 +1,27 @@
+{
+  "id": "package/bloodprint",
+  "type": "package",
+  "name": "bloodprint — Chromaprint/fpcalc in Blood",
+  "summary": "Chromaprint and fpcalc rewritten in Blood: AcoustID audio fingerprints, faster.",
+  "description": "Chromaprint and fpcalc rewritten in Blood: AcoustID audio fingerprints, faster. `blood test`, `blood build -o fpcalc`.",
+  "author": {
+    "handle": "Sheraff",
+    "name": "Sheraff"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "LGPL-2.1",
+  "tags": [
+    "audio",
+    "fingerprint",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/Sheraff/bloodprint"
+  },
+  "install": "git clone https://github.com/Sheraff/bloodprint && cd bloodprint && blood test && blood build -o fpcalc",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

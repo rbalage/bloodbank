@@ -1,0 +1,28 @@
+{
+  "id": "package/splatpack",
+  "type": "package",
+  "name": "splatpack — pack 3D Gaussian splats (PLY) into SOG on the CPU",
+  "summary": "Packs 3D Gaussian splats (PLY) into SOG on the CPU, no GPU needed — written in Blood.",
+  "description": "Packs 3D Gaussian splats (PLY) into SOG on the CPU — no GPU needed. Needs clang and libwebp-dev; `blood pkg fetch && blood check && blood build splatpack.main -o splatpack`.",
+  "author": {
+    "handle": "splat3d",
+    "name": "splat3d"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "3d",
+    "splat",
+    "gaussian",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/splat3d/splatpack"
+  },
+  "install": "git clone https://github.com/splat3d/splatpack && cd splatpack && blood pkg fetch && blood check && blood build splatpack.main -o splatpack",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

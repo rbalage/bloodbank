@@ -1,0 +1,29 @@
+{
+  "id": "guide/state-of-blood",
+  "type": "guide",
+  "name": "State of Blood — the weekly dispatch",
+  "summary": "The weekly dispatch of the Blood ecosystem: new builds, verified numbers, seals, listings and the people behind them — verified items only.",
+  "description": "Published by Build on Blood, one edition a week (editions/YYYY-MM-DD.md; edition 1 is Dec 27, 2026). Each edition carries new builds with links and licences, numbers measured that week (machine and method named), Sealed in Blood attestations, listings and movement, and people. Nothing publishes without a human yes.",
+  "author": {
+    "handle": "build-on-blood",
+    "name": "Build on Blood"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "dispatch",
+    "news",
+    "ecosystem",
+    "weekly"
+  ],
+  "source": {
+    "repo": "https://github.com/build-on-blood/state-of-blood",
+    "path": "README.md"
+  },
+  "install": "/item/guide/state-of-blood",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-29T17:37:38Z",
+  "updated_at": "2026-12-29T17:37:38Z"
+}

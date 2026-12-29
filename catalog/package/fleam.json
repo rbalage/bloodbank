@@ -1,0 +1,27 @@
+{
+  "id": "package/fleam",
+  "type": "package",
+  "name": "fleam — an SVG optimizer 16× faster than SVGO",
+  "summary": "The output of SVGO, sixteen times faster — SVG optimizer written in Blood: command, WebAssembly and npm package.",
+  "description": "An SVG optimizer written in Blood: the output of SVGO, sixteen times faster — a command, a WebAssembly module and an npm package. Windows installer: `irm .../install.ps1 | iex`.",
+  "author": {
+    "handle": "regueiroangel",
+    "name": "regueiroangel"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "svg",
+    "optimizer",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/regueiroangel/fleam"
+  },
+  "install": "irm https://raw.githubusercontent.com/regueiroangel/fleam/main/install.ps1 | iex",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

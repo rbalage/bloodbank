@@ -1,0 +1,27 @@
+{
+  "id": "package/bloodcap",
+  "type": "package",
+  "name": "BloodCap — a screen recorder and editor for macOS",
+  "summary": "A screen recorder and editor for macOS, written in Blood.",
+  "description": "A screen recorder and editor for macOS, written in Blood. `scripts/install.sh` builds and opens /Applications/BloodCap.app.",
+  "author": {
+    "handle": "ahmedh01",
+    "name": "ahmedh01"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "recorder",
+    "macos",
+    "capture"
+  ],
+  "source": {
+    "repo": "https://github.com/ahmedh01/bloodcap"
+  },
+  "install": "git clone https://github.com/ahmedh01/bloodcap && cd bloodcap && scripts/install.sh && open /Applications/BloodCap.app",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

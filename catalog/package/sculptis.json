@@ -1,0 +1,28 @@
+{
+  "id": "package/sculptis",
+  "type": "package",
+  "name": "Sculptis — 3D modelling and rendering engine for AI agents",
+  "summary": "Fast, small 3D modelling and rendering engine for AI agents, written in Blood.",
+  "description": "A fast, small 3D modelling and rendering engine for AI agents, written in Blood: a Windows program (~1 MB), npm package with WebAssembly engine on Linux/macOS, `sculptis view part.pipe` live view, HTTP server and MCP. Latest release 0.1.15.",
+  "author": {
+    "handle": "QromaDigital",
+    "name": "QromaDigital"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "3d",
+    "modeling",
+    "renderer",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/QromaDigital/sculptis"
+  },
+  "install": "npm install sculptis",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "package/blood-mono",
+  "type": "package",
+  "name": "Blood Mono — a font that highlights Blood code",
+  "summary": "A font that highlights Blood code. It also bleeds. No JavaScript.",
+  "description": "A font that highlights Blood code — it also bleeds, and no JavaScript is involved. `uv run build.py` makes fonts/BloodMono.ttf and .woff2.",
+  "author": {
+    "handle": "robinbraemer",
+    "name": "robinbraemer"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "font",
+    "mono",
+    "code"
+  ],
+  "source": {
+    "repo": "https://github.com/robinbraemer/blood-mono"
+  },
+  "install": "git clone https://github.com/robinbraemer/blood-mono && cd blood-mono && uv run build.py",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:42Z",
+  "updated_at": "2026-12-29T23:46:42Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "package/reframe360",
+  "type": "package",
+  "name": "reframe360 — edit 360° Insta360 video from the command line",
+  "summary": "Lets an AI agent edit Insta360 360° video without Insta360 Studio — MCP server and command line, written in Blood.",
+  "description": "An MCP server and a command line that let an AI agent edit Insta360 360° video without Insta360 Studio. Build with devenv: `blood pkg fetch`, `blood test`, `blood build --lto thin -o reframe360`.",
+  "author": {
+    "handle": "joshp123",
+    "name": "joshp123"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "360",
+    "mcp",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/joshp123/reframe360"
+  },
+  "install": "git clone https://github.com/joshp123/reframe360 && cd reframe360 && blood pkg fetch && blood test && blood build --lto thin -o reframe360",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}

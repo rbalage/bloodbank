@@ -1,0 +1,28 @@
+{
+  "id": "package/koma",
+  "type": "package",
+  "name": "Koma — an agent-first photo editor for Mac",
+  "summary": "An agent-first photo editor for Mac: crop a whole shoot with your agent, compare drafts and keep your originals.",
+  "description": "An agent-first photo editor for Mac: crop a whole shoot with your agent, compare drafts and keep your originals. `editor/build.sh`, then `open Koma.app`.",
+  "author": {
+    "handle": "nichochar",
+    "name": "nichochar"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "photo",
+    "editor",
+    "macos",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/nichochar/koma"
+  },
+  "install": "git clone https://github.com/nichochar/koma.git && cd koma && editor/build.sh && open Koma.app",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

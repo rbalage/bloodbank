@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-soundloom",
+  "type": "package",
+  "name": "Blood Soundloom — sheet music as plain text",
+  "summary": "Write sheet music as plain text and hear it: synthesizer, score checker, MIDI, MusicXML, step sequencer — in Blood.",
+  "description": "Write sheet music as plain text and hear it: synthesizer, score checker, MIDI, MusicXML, step sequencer. Build with `blood pkg update`, `mkdir -p build`, `blood build -o build/soundloom`.",
+  "author": {
+    "handle": "OneNoted",
+    "name": "OneNoted"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "audio",
+    "music",
+    "midi",
+    "synth"
+  ],
+  "source": {
+    "repo": "https://github.com/OneNoted/blood-soundloom"
+  },
+  "install": "git clone https://github.com/OneNoted/blood-soundloom && cd blood-soundloom && blood pkg update && mkdir -p build && blood build -o build/soundloom",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:25Z",
+  "updated_at": "2026-12-29T23:46:25Z"
+}

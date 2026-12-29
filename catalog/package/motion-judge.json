@@ -1,0 +1,28 @@
+{
+  "id": "package/motion-judge",
+  "type": "package",
+  "name": "motion-judge — find jank in a screen recording",
+  "summary": "Find jank in a screen recording: flashes, jumps, pops, freezes and drags the screen didn't follow — plain code, no AI model.",
+  "description": "Finds jank in a screen recording: flashes, jumps, pops, freezes and drags the screen didn't follow. Plain code, no AI model. macOS arm64 release (v2.2.0) with SHA256SUMS.txt.",
+  "author": {
+    "handle": "andcross-studio",
+    "name": "andcross-studio"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "video",
+    "qa",
+    "motion",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/andcross-studio/motion-judge"
+  },
+  "install": "gh release download -R andcross-studio/motion-judge -p 'motion-judge-macos-arm64.tar.gz' && tar xzf motion-judge-macos-arm64.tar.gz motion-judge",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:46:10Z",
+  "updated_at": "2026-12-29T23:46:10Z"
+}
