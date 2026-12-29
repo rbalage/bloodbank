@@ -1,0 +1,40 @@
+{
+  "id": "film/prism-showcase",
+  "type": "film",
+  "name": "Prism — the product film",
+  "summary": "Prism's 30-second product spot: 1080p60, 120 BPM, paper-white cards and the dark panel — a native macOS menu-bar monitor written in Blood.",
+  "description": "Prism's own product film, written in Bloodshot: 15 bars at 120 BPM, 100% 2D vector, typography and SF Symbols — white paper cards with one coloured keyword each, and the dark Prism panel in a light studio. The score is a 30 s edit of Gemini's Morning_Aperture plus an SFX layer. The film's numbers: 1.40% CPU closed, 2.04% open, 73.7 MB RSS. Source is `prism_showcase.blood` (93 KB), rendered with `--no-verify --shutter-samples 1`. Prism itself: https://github.com/rbalage/prism",
+  "author": {
+    "handle": "rbalage",
+    "name": "rbalage"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "showcase",
+    "product",
+    "ui",
+    "typography",
+    "1080p60"
+  ],
+  "source": {
+    "repo": "https://github.com/rbalage/bloodbank",
+    "path": "files/film/prism-showcase.blood"
+  },
+  "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot; cd bloodshot && curl -fsSL https://raw.githubusercontent.com/rbalage/bloodbank/main/files/film/prism-showcase.blood -o src/examples/flagship/prism_showcase.blood && ./scripts/bloodshot setup && ./scripts/bloodshot render prism_showcase --no-verify",
+  "look": "editorial_print",
+  "image": "/previews/film-prism-showcase.jpg",
+  "video": "/previews/film-prism-showcase.mp4",
+  "status": "published",
+  "created_at": "2026-12-29T14:06:10Z",
+  "updated_at": "2026-12-29T14:06:10Z",
+  "requires": [
+    "package/abi",
+    "package/ui",
+    "package/audio",
+    "package/timeline",
+    "package/materials",
+    "package/motion"
+  ]
+}
