@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-numerics",
+  "type": "package",
+  "name": "blood-numerics — numpy-compatible numerics for Blood",
+  "summary": "Numerical packages for Blood: numpy-compatible random numbers, FFT, curves, marching cubes, OpenCV-compatible drawing and filters — 186k lines of Blood.",
+  "description": "Numerical packages for the Blood language: numpy-compatible random numbers, FFT, curves, marching cubes, OpenCV-compatible drawing and filters — 186k lines of Blood. `blood pkg add github:gamenerds/blood-numerics@v0.3.2 --path linalg --name linalg`, then `blood pkg lock`.",
+  "author": {
+    "handle": "gamenerds",
+    "name": "gamenerds"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "math",
+    "fft",
+    "numerics",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/gamenerds/blood-numerics"
+  },
+  "install": "blood pkg add github:gamenerds/blood-numerics@v0.3.2 --path linalg --name linalg",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-30T00:23:42Z",
+  "updated_at": "2026-12-30T00:23:42Z"
+}

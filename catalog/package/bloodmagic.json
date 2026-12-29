@@ -1,0 +1,28 @@
+{
+  "id": "package/bloodmagic",
+  "type": "package",
+  "name": "bloodmagic — a UI library with GPU primitives and single-source shaders",
+  "summary": "A UI library written in Blood: GPU primitives, plugin architecture, single-source shaders, and zero-import wasm + wgpu studio playgrounds.",
+  "description": "A UI library written in Blood: GPU primitives, plugin architecture, single-source shaders, and zero-import wasm + wgpu studio playgrounds. `blood run chart_studio.main` opens the chart studio.",
+  "author": {
+    "handle": "voidfab",
+    "name": "voidfab"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "ui",
+    "gpu",
+    "shaders",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/voidfab/bloodmagic"
+  },
+  "install": "git clone https://github.com/voidfab/bloodmagic && cd bloodmagic && blood run chart_studio.main",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-30T00:23:42Z",
+  "updated_at": "2026-12-30T00:23:42Z"
+}

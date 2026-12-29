@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-gpu",
+  "type": "package",
+  "name": "blood-gpu — pure-Blood wgpu + naga with a Metal backend",
+  "summary": "Pure-Blood rewrite of wgpu 31.0.1 + naga 31.0.1 with webgpu.h C ABI, live Apple Metal GPU backend, and Rust differential oracle.",
+  "description": "A pure-Blood rewrite of wgpu 31.0.1 and naga 31.0.1 with the webgpu.h C ABI, a live Apple Metal GPU backend and a Rust differential oracle; also a drop-in libwgpu_native.dylib (29.0.1.1 ABI, 228 functions) for Apple silicon. Prebuilt: `npm install blood-gpu`, then `npx blood-gpu --live-metal-diff`.",
+  "author": {
+    "handle": "bona-sh",
+    "name": "bona-sh"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "gpu",
+    "wgpu",
+    "metal",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/bona-sh/blood-gpu"
+  },
+  "install": "npm install blood-gpu && npx blood-gpu --live-metal-diff",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-30T00:23:42Z",
+  "updated_at": "2026-12-30T00:23:42Z"
+}

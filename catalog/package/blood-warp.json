@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-warp",
+  "type": "package",
+  "name": "blood-warp — differentiable physics (particles, cloth, GPU kernels)",
+  "summary": "Experimental differentiable physics library written in Blood, inspired by NVIDIA Warp — particle and cloth simulation, automatic differentiation, GPU kernel generation for Metal.",
+  "description": "An experimental differentiable physics library written in Blood, inspired by NVIDIA Warp: particle and cloth simulation, automatic differentiation, and GPU kernel generation for Metal. `blood check`, `blood lint`, `blood test` (33 tests), `blood run --release` (6 end-to-end demos).",
+  "author": {
+    "handle": "sendilkumarn",
+    "name": "sendilkumarn"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "physics",
+    "simulation",
+    "gpu",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/sendilkumarn/blood-warp"
+  },
+  "install": "git clone https://github.com/sendilkumarn/blood-warp && cd blood-warp && blood test && blood run --release",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-30T00:23:42Z",
+  "updated_at": "2026-12-30T00:23:42Z"
+}

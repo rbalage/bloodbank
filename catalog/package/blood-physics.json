@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-physics",
+  "type": "package",
+  "name": "blood-physics — 2D and 3D rigid body physics for Blood",
+  "summary": "2D and 3D rigid body physics for Blood, based on Box2D and Box3D — add the core package and go.",
+  "description": "2D and 3D rigid body physics for Blood, based on Box2D and Box3D. `blood pkg add github:R3DIANCE/blood-physics@v0.4.1 --path core --name physics`, plus `blood pkg add math`.",
+  "author": {
+    "handle": "R3DIANCE",
+    "name": "R3DIANCE"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "physics",
+    "3d",
+    "2d",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/R3DIANCE/blood-physics"
+  },
+  "install": "blood pkg add github:R3DIANCE/blood-physics@v0.4.1 --path core --name physics",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-30T00:23:42Z",
+  "updated_at": "2026-12-30T00:23:42Z"
+}

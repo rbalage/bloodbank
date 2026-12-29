@@ -1,0 +1,28 @@
+{
+  "id": "package/bp",
+  "type": "package",
+  "name": "bp — 2D rigid body physics, native and in the browser",
+  "summary": "2D rigid body physics for games written in Blood — same input, same bits, native and in the browser.",
+  "description": "2D rigid body physics for games written in Blood: same input, same bits, native and in the browser. `blood check && blood test`, then `tools/rapier/build.sh && ./build.sh` for both pages into build/site (needs cargo with wasm32-unknown-unknown).",
+  "author": {
+    "handle": "baenv",
+    "name": "baenv"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "physics",
+    "2d",
+    "wasm",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/baenv/bp"
+  },
+  "install": "git clone https://github.com/baenv/bp && cd bp && blood check && blood test",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-30T00:23:42Z",
+  "updated_at": "2026-12-30T00:23:42Z"
+}

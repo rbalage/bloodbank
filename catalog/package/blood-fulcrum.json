@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-fulcrum",
+  "type": "package",
+  "name": "blood-fulcrum — 2D physics engine and browser sandbox",
+  "summary": "2D physics engine and browser sandbox: build machines from gears, springs and motors, puzzles and games, in Blood.",
+  "description": "A 2D physics engine and browser sandbox: build machines from gears, springs and motors, puzzles and games. `blood build` from the repo root.",
+  "author": {
+    "handle": "OneNoted",
+    "name": "OneNoted"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "physics",
+    "2d",
+    "sandbox",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/OneNoted/blood-fulcrum"
+  },
+  "install": "git clone https://github.com/OneNoted/blood-fulcrum && cd blood-fulcrum && blood build",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-30T00:23:42Z",
+  "updated_at": "2026-12-30T00:23:42Z"
+}

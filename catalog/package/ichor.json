@@ -1,0 +1,28 @@
+{
+  "id": "package/ichor",
+  "type": "package",
+  "name": "Ichor — a GPU-accelerated native UI framework for Blood",
+  "summary": "A GPU-accelerated native UI framework for Blood: text fields, code editor, long lists, tables, trees, menus, dialogs and VoiceOver support.",
+  "description": "A GPU-accelerated native UI framework for Blood: text fields, a code editor, long lists, tables, trees, menus, dialogs and VoiceOver support; early, windows open on Apple silicon Macs and (with fewer features) on Linux. Needs Blood 0.0.21 and Xcode CLT 16.3+: `blood pkg lock`, `blood pkg fetch`, `blood run guide.books.main`. Docs: ichor.pcstyle.dev.",
+  "author": {
+    "handle": "pc-style",
+    "name": "pc-style"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "ui",
+    "gpu",
+    "framework",
+    "macos"
+  ],
+  "source": {
+    "repo": "https://github.com/pc-style/ichor"
+  },
+  "install": "git clone https://github.com/pc-style/ichor && cd ichor && blood pkg lock && blood pkg fetch && blood run guide.books.main",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-30T00:23:42Z",
+  "updated_at": "2026-12-30T00:23:42Z"
+}

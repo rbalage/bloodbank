@@ -1,0 +1,28 @@
+{
+  "id": "package/bbox3d",
+  "type": "package",
+  "name": "bbox3d — the fastest 3D physics engine written in Blood",
+  "summary": "The fastest 3D physics engine written in Blood. For games, with no FFI.",
+  "description": "The fastest 3D physics engine written in Blood — for games, with no FFI. `blood pkg add github:Joseluk/bbox3d@v0.2.4 --name=bbox3d --path=pkg/bbox3d --caps=Scheduler`.",
+  "author": {
+    "handle": "Joseluk",
+    "name": "Joseluk"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "physics",
+    "3d",
+    "engine",
+    "library"
+  ],
+  "source": {
+    "repo": "https://github.com/Joseluk/bbox3d"
+  },
+  "install": "blood pkg add github:Joseluk/bbox3d@v0.2.4 --name=bbox3d --path=pkg/bbox3d --caps=Scheduler",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-30T00:23:42Z",
+  "updated_at": "2026-12-30T00:23:42Z"
+}
