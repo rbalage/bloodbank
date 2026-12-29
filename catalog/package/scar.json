@@ -1,0 +1,29 @@
+{
+  "id": "package/scar",
+  "type": "package",
+  "name": "Scar — Remotion ported to Blood",
+  "summary": "Make videos with code where a frame is a function of its number — a Remotion port to Blood with no browser and no graphics card; 2.2–6.8× faster than Remotion.",
+  "description": "Lays out HTML, CSS and SVG by itself (style sheets, Tailwind, CSS animations included) with springs, easings, footage, sound, captions, transitions, shapes and paths, SVG, Lottie. Beat Remotion 4.0.550 on all eight benchmark videos, 2.2× to 6.8× faster with 2.6× to 12.6× less memory (8-processor cloud machine, no GPU). Also edits footage from one JSON file: `scar` cuts clips and adds titles, captions, pictures and music. Was called Blotion until December 2026. Debian 13 / Ubuntu 24.04 / Arch; `./setup.sh` then `./scar.sh render titles.main out/titles.mp4 -- \"$(fc-match -f '%{file}' sans:bold)\"`.",
+  "author": {
+    "handle": "OxFrancesco",
+    "name": "OxFrancesco"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "remotion",
+    "html",
+    "renderer",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/OxFrancesco/scar"
+  },
+  "install": "git clone https://github.com/OxFrancesco/scar && cd scar && ./setup.sh",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:11:43Z",
+  "updated_at": "2026-12-29T23:11:43Z"
+}

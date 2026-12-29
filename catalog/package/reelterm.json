@@ -1,0 +1,28 @@
+{
+  "id": "package/reelterm",
+  "type": "package",
+  "name": "reelterm — record a terminal session once, film it often",
+  "summary": "Name the film you want, do something in the shell it gives you, type exit — reelterm films the session. Written in Blood.",
+  "description": "`reelterm record demo.mp4` opens a shell, records what you do and turns it into a video you can re-film as often as you like; runs on Linux, macOS and Windows. Install script for Linux and macOS, or build with Blood and Clang 18+ (`blood pkg fetch && blood build reelterm.main -o reelterm`).",
+  "author": {
+    "handle": "AksharP5",
+    "name": "AksharP5"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "terminal",
+    "recorder",
+    "video",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/AksharP5/reelterm"
+  },
+  "install": "curl -fsSL https://raw.githubusercontent.com/AksharP5/reelterm/main/install.sh | sh",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:11:43Z",
+  "updated_at": "2026-12-29T23:11:43Z"
+}
