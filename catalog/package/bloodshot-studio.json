@@ -1,0 +1,29 @@
+{
+  "id": "package/bloodshot-studio",
+  "type": "package",
+  "name": "bloodshot-studio — cloud renders with GitHub Actions",
+  "summary": "Render Bloodshot films in the cloud: a GitHub Actions workflow that sets up Linux headless Bloodshot and renders the .blood films in the repo on every push.",
+  "description": "A template repository: `films/*.blood` plus `.github/workflows/render-bloodshot.yml`, which installs the Linux build dependencies (Clang, Vulkan/Mesa, FFmpeg, wgpu-native) and renders on ubuntu-24.04 with a 40-minute timeout. Push it to your own repo (or run the workflow manually) and the renders land as artifacts — useful when you don't have an Apple Silicon Mac.",
+  "author": {
+    "handle": "sohan-a11y",
+    "name": "sohan-a11y"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "ci",
+    "actions",
+    "cloud",
+    "render",
+    "linux"
+  ],
+  "source": {
+    "repo": "https://github.com/sohan-a11y/bloodshot-studio"
+  },
+  "install": "git clone https://github.com/sohan-a11y/bloodshot-studio && cd bloodshot-studio && gh repo create --source=. --push",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T14:37:17Z",
+  "updated_at": "2026-12-29T14:37:17Z"
+}

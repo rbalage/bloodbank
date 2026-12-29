@@ -1,0 +1,29 @@
+{
+  "id": "guide/bloodbench",
+  "type": "guide",
+  "name": "Bloodbench — vork vs Bloodshot vs Cycles",
+  "summary": "Three path tracers render the same scenes on the same two machines — time to equal image error, memory and raw timings (27 Dec 2026).",
+  "description": "vork 0.9.6, Bloodshot 6b5a676 and Cycles 5.3.0 render the same scenes on an Apple M4 and an NVIDIA L4; the metric is time to equal image error, with and without a denoiser. The repo holds the scenes, scripts and raw timings — and notes that its authors make vork, one of the three.",
+  "author": {
+    "handle": "voyager-so",
+    "name": "voyager-so"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "benchmark",
+    "pathtrace",
+    "cycles",
+    "render"
+  ],
+  "source": {
+    "repo": "https://github.com/voyager-so/bloodbench",
+    "path": "README.md"
+  },
+  "install": "/item/guide/bloodbench",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-29T14:37:17Z",
+  "updated_at": "2026-12-29T14:37:17Z"
+}

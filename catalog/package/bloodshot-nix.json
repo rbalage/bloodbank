@@ -1,0 +1,28 @@
+{
+  "id": "package/bloodshot-nix",
+  "type": "package",
+  "name": "Bloodshot on Nix — Linux standalone CLI",
+  "summary": "Build Bloodshot's standalone CLI on x86_64 Linux with Nix (blood.nix) — the viewer and built-in demos, plus a Nix-built Aurora 3D studio scene.",
+  "description": "A Nix flake that builds Anomaly's Bloodshot standalone CLI (v0.1.1, Blood 0.0.23 compiler, x86-64-v3 CPU) on x86_64 Linux: `nix build` → `./result/bin/bloodshot --help` (the viewer and demos are included; compiling custom films needs the upstream dev workspace). Also ships a `project-render` output and an Aurora 3D studio scene with a WebGL viewer.",
+  "author": {
+    "handle": "qweered",
+    "name": "qweered"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "nix",
+    "linux",
+    "cli",
+    "build"
+  ],
+  "source": {
+    "repo": "https://github.com/qweered/bloodshot"
+  },
+  "install": "git clone https://github.com/qweered/bloodshot && cd bloodshot && nix build && ./result/bin/bloodshot --help",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T14:37:17Z",
+  "updated_at": "2026-12-29T14:37:17Z"
+}

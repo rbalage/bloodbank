@@ -1,0 +1,29 @@
+{
+  "id": "guide/bloodshot-vs-blender",
+  "type": "guide",
+  "name": "Bloodshot vs Blender — six scenes, timed",
+  "summary": "Six 3-second scenes, each written twice — once for Bloodshot, once for Blender — same design, resolution and PC, timed from launch to finished MP4.",
+  "description": "A head-to-head: black hole, Game of Life, wrecking ball, fireball, glass and gold, kinetic type — Bloodshot wins four, Blender two; peak video memory 1.1 GB vs 3.2 GB. Measured on Windows 11 with a GeForce RTX 5070 Ti, 1920×1080 at 30 fps; one timed run per film, compile time (8–39 s) not included.",
+  "author": {
+    "handle": "iamdega",
+    "name": "iamdega"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "benchmark",
+    "blender",
+    "render",
+    "comparison"
+  ],
+  "source": {
+    "repo": "https://github.com/iamdega/bloodshot-vs-blender",
+    "path": "README.md"
+  },
+  "install": "/item/guide/bloodshot-vs-blender",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-29T14:37:17Z",
+  "updated_at": "2026-12-29T14:37:17Z"
+}
