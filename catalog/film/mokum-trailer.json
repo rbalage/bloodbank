@@ -1,0 +1,38 @@
+{
+  "id": "film/mokum-trailer",
+  "type": "film",
+  "name": "Mokum — the canal crash",
+  "summary": "A heron won't move. A red Volvo swerves into the Prinsengracht — a 46 s Bloodshot trailer with its production source, assets and soundtrack.",
+  "description": "A real Amsterdam corner after rain, a car through the railing and a bird that doesn't care. The repo holds the Bloodshot production source, original assets, the soundtrack and both scored cuts (wide 46.25 s, vertical 15 s). Preview a frame: `python3 tools/fetch.py s13 --frame 48 && ./build.sh && python3 tools/render.py s13 proof-canal --frame 48`. Licence: MIT + NO CLAUDE (MITNC-1.0) — read the repo's LICENSE before reuse. Watch: https://github.com/jackdnl/mokum-trailer/releases/download/soundtrack-v1/mokum-trailer-1920x1080.mp4",
+  "author": {
+    "handle": "jackdnl",
+    "name": "jackdnl"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MITNC-1.0",
+  "tags": [
+    "film",
+    "trailer",
+    "3d",
+    "simulation",
+    "vertical"
+  ],
+  "source": {
+    "repo": "https://github.com/jackdnl/mokum-trailer"
+  },
+  "install": "git clone https://github.com/jackdnl/mokum-trailer && cd mokum-trailer && python3 tools/fetch.py s13 --frame 48 && ./build.sh && python3 tools/render.py s13 proof-canal --frame 48",
+  "look": "crimson_cinema",
+  "status": "published",
+  "created_at": "2026-12-29T14:11:06Z",
+  "updated_at": "2026-12-29T14:11:06Z",
+  "image": "https://raw.githubusercontent.com/jackdnl/mokum-trailer/source/still-1.jpg",
+  "requires": [
+    "package/abi",
+    "package/ui",
+    "package/audio",
+    "package/timeline",
+    "package/materials",
+    "package/motion"
+  ]
+}

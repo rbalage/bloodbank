@@ -1,0 +1,29 @@
+{
+  "id": "package/bloodshot-fusion",
+  "type": "package",
+  "name": "Bloodshot Fusion — Resolve titles from Blood",
+  "summary": "Write a graphic in Blood and compile it to an editable DaVinci Resolve Fusion title or effect — five Blood packages plus a Metal OpenFX host.",
+  "description": "Six Fusion generators built from Bloodshot shows: BF Tweet (offline X post renderer), BF Passage (editorial excerpts with CoreText reflow), BF Speaker (lower thirds), BF Note (overlays) and more — authored through a strongly-typed `Show`/`EditPlan` API. Build on macOS Apple silicon with DaVinci Resolve Studio 21.2, the OpenFX SDK, Xcode CLT and devenv; then install the `.ofx.bundle` and the Fusion templates (see the repo README).",
+  "author": {
+    "handle": "joshp123",
+    "name": "joshp123"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "davinci",
+    "fusion",
+    "titles",
+    "ofx",
+    "motion"
+  ],
+  "source": {
+    "repo": "https://github.com/joshp123/bloodshot-fusion"
+  },
+  "install": "git clone https://github.com/joshp123/bloodshot-fusion && cd bloodshot-fusion && mkdir -p build && devenv shell -- sh -ec 'blood build ofx_host --emit cdylib -o build/libbf_host.dylib && blood build bf_cli.main -o build/bf && make -C ofx'",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T14:11:06Z",
+  "updated_at": "2026-12-29T14:11:06Z"
+}

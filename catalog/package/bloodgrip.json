@@ -1,0 +1,36 @@
+{
+  "id": "package/bloodgrip",
+  "type": "package",
+  "name": "BloodGrip — camera moves with weight",
+  "summary": "Camera moves with weight for Bloodshot: 18 supports, six lens sets, real handheld takes — and a checker that tells an agent what's wrong with a move.",
+  "description": "A Bloodshot camera library, written in Blood and made for agents: you say where the camera stands, what it looks at and when; BloodGrip works out the move, puts a body on it (shoulder, crane, dolly, drone…), and reads the take for jerks, cuts and framing. Clone it into a Bloodshot checkout's `src/examples/studies/bloodgrip` — every film in the checkout can then call `bloodgrip.` without an import.",
+  "author": {
+    "handle": "IchoTolotos",
+    "name": "IchoTolotos"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "camera",
+    "library",
+    "agents",
+    "animation"
+  ],
+  "source": {
+    "repo": "https://github.com/IchoTolotos/bloodgrip"
+  },
+  "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot; cd bloodshot && git clone --depth 1 https://github.com/IchoTolotos/bloodgrip src/examples/studies/bloodgrip && ./scripts/bloodshot setup",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T14:11:06Z",
+  "updated_at": "2026-12-29T14:11:06Z",
+  "requires": [
+    "package/abi",
+    "package/ui",
+    "package/audio",
+    "package/timeline",
+    "package/materials",
+    "package/motion"
+  ]
+}

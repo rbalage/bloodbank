@@ -1,0 +1,38 @@
+{
+  "id": "film/slo-tech",
+  "type": "film",
+  "name": "SLO TECH — a miniature Slovenia",
+  "summary": "A ten-second flight across a miniature Slovenia in the spirit of the Silicon Valley titles — 65 companies, one river, written in Blood and rendered with Bloodshot.",
+  "description": "A 10 s, 1080p60 title sequence: an illustrated relief map of Slovenia with 65 companies and communities along one river. The city, characters, light and camera motion are written in Blood and rendered with Bloodshot. `make still FRAME=330` renders a 1920×1080 frame, `make render` the full film (macOS 15+, Apple Silicon, ffmpeg). Watch: https://github.com/perkzen/slo-tech/raw/refs/heads/main/docs/slo-tech.mp4 — no licence is stated in the repo, so the listing links to it without copying assets.",
+  "author": {
+    "handle": "perkzen",
+    "name": "perkzen"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "film",
+    "title",
+    "motion",
+    "2d",
+    "1080p60"
+  ],
+  "source": {
+    "repo": "https://github.com/perkzen/slo-tech"
+  },
+  "install": "git clone https://github.com/perkzen/slo-tech && cd slo-tech && make render",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-29T14:11:06Z",
+  "updated_at": "2026-12-29T14:11:06Z",
+  "image": "https://raw.githubusercontent.com/perkzen/slo-tech/main/docs/city.webp",
+  "requires": [
+    "package/abi",
+    "package/ui",
+    "package/audio",
+    "package/timeline",
+    "package/materials",
+    "package/motion"
+  ]
+}

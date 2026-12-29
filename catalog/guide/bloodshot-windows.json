@@ -1,0 +1,29 @@
+{
+  "id": "guide/bloodshot-windows",
+  "type": "guide",
+  "name": "Bloodshot on Windows — prompt-based setup",
+  "summary": "A community setup guide and prompt pack for running Bloodshot natively on Windows: the one-time Antigravity prompt, a manual PowerShell path and three production workflows.",
+  "description": "RayCodes_Bloodshot collects a prompt-based Windows setup (Git for Windows, LLVM 19+, VS C++ Build Tools, Windows SDK), the manual PowerShell quick start (`windows-setup.ps1`, `bloodshot.cmd verify copper_relay`), and three production test workflows — a 3D spacecraft ad, a glass liquid splash and a beat-synced title intro.",
+  "author": {
+    "handle": "47thtechcorner",
+    "name": "47thtechcorner"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "windows",
+    "setup",
+    "guide",
+    "agents"
+  ],
+  "source": {
+    "repo": "https://github.com/47thtechcorner/RayCodes_Bloodshot",
+    "path": "README.md"
+  },
+  "install": "/item/guide/bloodshot-windows",
+  "look": "editorial_print",
+  "status": "published",
+  "created_at": "2026-12-29T14:11:06Z",
+  "updated_at": "2026-12-29T14:11:06Z"
+}

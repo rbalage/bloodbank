@@ -1,0 +1,29 @@
+{
+  "id": "package/bloodshot-track",
+  "type": "package",
+  "name": "bloodshot-track — 6-DoF planar AR tracker",
+  "summary": "Pure-Blood 6-DoF planar AR overlay tracker, camera telemetry decoder and every-frame QC verifier — one 1.4 MB native binary (CLI + MCP server).",
+  "description": "Tracks a planar surface through a clip and emits the canonical `track-scene/1` JSON alongside DaVinci Resolve Fusion `.setting` and OpenUSD `.usda` files. Reads DJI Osmo MP4 camera telemetry (djmd + dbgi), decodes 4K through VideoToolbox, runs multi-scale ESM + IMU/rolling-shutter plane bundle adjustment, and gates every frame on corner jerk. Requires Blood 0.0.25 and ffmpeg/ffprobe on PATH.",
+  "author": {
+    "handle": "joshp123",
+    "name": "joshp123"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "tracking",
+    "ar",
+    "camera",
+    "cli",
+    "mcp"
+  ],
+  "source": {
+    "repo": "https://github.com/joshp123/bloodshot-track"
+  },
+  "install": "git clone https://github.com/joshp123/bloodshot-track && cd bloodshot-track && blood build bloodshot_track.main --release --opt 3 -o build/bloodshot-track",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T14:11:06Z",
+  "updated_at": "2026-12-29T14:11:06Z"
+}
