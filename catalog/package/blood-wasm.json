@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-wasm",
+  "type": "package",
+  "name": "Blood Wasm — WebAssembly probes and templates",
+  "summary": "WebAssembly target probes, starter templates and Node.js runtime checks for Blood — wasm32-wasip1 and wasm32-unknown-unknown, with measured sizes and hashes.",
+  "description": "R&D lane: measured templates (hello-wasi, pure-export) with dual-build byte-identical checks and runtime tests. `--emit wasm` is not valid — use `--target wasm32-wasip1` or `--target wasm32-unknown-unknown`. Needs Blood 0.0.22, wasm-ld and Node.js 22+.",
+  "author": {
+    "handle": "build-on-blood",
+    "name": "Build on Blood"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "wasm",
+    "webassembly",
+    "templates",
+    "tooling"
+  ],
+  "source": {
+    "repo": "https://github.com/build-on-blood/blood-wasm"
+  },
+  "install": "git clone https://github.com/build-on-blood/blood-wasm && cd blood-wasm/templates/hello-wasi && blood build --target wasm32-wasip1 --release --opt 2 -o hello_wasi.wasm && node --no-warnings ../../scripts/run_wasi.mjs hello_wasi.wasm",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T17:37:38Z",
+  "updated_at": "2026-12-29T17:37:38Z"
+}

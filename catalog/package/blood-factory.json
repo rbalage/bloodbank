@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-factory",
+  "type": "package",
+  "name": "Blood Factory — spec-to-verified Blood pipeline",
+  "summary": "A starter factory that turns a capability spec into compile-gated, byte-reproducible, tested Blood artifacts — Makefile, templates and build receipts.",
+  "description": "Pipeline: capability gate (`caps: [...]` vs allowed_effects, static scan, negative leak controls that must fail), reproducible dual build (`--release --opt s`), fuzz tests, SHA256 manifests and `build-receipt.json`. `make verify` runs it on the starter template; needs Blood 0.0.25, Clang and Python 3.10+.",
+  "author": {
+    "handle": "build-on-blood",
+    "name": "Build on Blood"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "factory",
+    "reproducible",
+    "capability",
+    "tooling"
+  ],
+  "source": {
+    "repo": "https://github.com/build-on-blood/blood-factory"
+  },
+  "install": "git clone https://github.com/build-on-blood/blood-factory && cd blood-factory && make verify",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T17:37:38Z",
+  "updated_at": "2026-12-29T17:37:38Z"
+}

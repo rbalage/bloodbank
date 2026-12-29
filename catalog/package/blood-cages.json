@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-cages",
+  "type": "package",
+  "name": "Blood Cages — caps: [] security cages over C ABI",
+  "summary": "Audited zero-capability Blood cages exported over the C ABI: JSON depth guard, spend cap, secret scanner, rate-window guard and tool-call guard.",
+  "description": "Each cage is a small pure Blood library answering one security question and exporting it over the C ABI for Python (ctypes), Node.js (WebAssembly) or C callers — with manifests and build receipts. Python and Node wrappers need only the standard library.",
+  "author": {
+    "handle": "build-on-blood",
+    "name": "Build on Blood"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "security",
+    "cages",
+    "c-abi",
+    "capability"
+  ],
+  "source": {
+    "repo": "https://github.com/build-on-blood/blood-cages"
+  },
+  "install": "git clone https://github.com/build-on-blood/blood-cages && cd blood-cages && python3 scripts/verify_cage.py cages/json-depth-guard",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T17:37:38Z",
+  "updated_at": "2026-12-29T17:37:38Z"
+}
