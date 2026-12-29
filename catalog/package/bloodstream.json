@@ -1,0 +1,28 @@
+{
+  "id": "package/bloodstream",
+  "type": "package",
+  "name": "Bloodstream — find a film or show, press Play",
+  "summary": "A native Mac app that looks like the services you know, with no browser inside and no account: find a film or a show, press Play, watch it while it comes in.",
+  "description": "A 4.8 MB native Mac app written in Blood — find a film or show, press Play, and watch it while it downloads. Apple silicon Mac, macOS (see the release notes); download the DMG from the latest release and drag Bloodstream to Applications.",
+  "author": {
+    "handle": "erik-kroon",
+    "name": "erik-kroon"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "streaming",
+    "macos",
+    "app"
+  ],
+  "source": {
+    "repo": "https://github.com/erik-kroon/bloodstream"
+  },
+  "install": "curl -L -o ~/Downloads/Bloodstream.dmg https://github.com/erik-kroon/bloodstream/releases/latest/download/Bloodstream-0.1.7.dmg && open ~/Downloads/Bloodstream.dmg",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:20:21Z",
+  "updated_at": "2026-12-29T23:20:21Z"
+}

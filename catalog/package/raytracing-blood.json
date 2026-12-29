@@ -1,0 +1,28 @@
+{
+  "id": "package/raytracing-blood",
+  "type": "package",
+  "name": "raytracing-blood — ray tracing in a weekend, in Blood",
+  "summary": "Ray tracing in a weekend in Blood 0.0.23, ported from raytracing-nim — writes the same ray.tga byte for byte as the C, Goose, Zig and Rust ports.",
+  "description": "`blood build ray.main -o ray.exe` then `./ray.exe [samples] [ppm]` (default 64 → ray.tga; ppm also writes ray.ppm). `./test.sh` runs lint, unit tests and the sha256 of ray.tga; `./bench.sh` compares build time, binary size and memory against Nim, Goose and Rust. `BLOOD_THREADS=n` caps worker threads; GitHub Actions installs Blood on windows-latest and runs the tests.",
+  "author": {
+    "handle": "aguspiza",
+    "name": "aguspiza"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "No licence stated",
+  "tags": [
+    "raytracing",
+    "render",
+    "learning",
+    "3d"
+  ],
+  "source": {
+    "repo": "https://github.com/aguspiza/raytracing-blood"
+  },
+  "install": "git clone https://github.com/aguspiza/raytracing-blood && cd raytracing-blood && blood build ray.main -o ray.exe && ./ray.exe",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:20:21Z",
+  "updated_at": "2026-12-29T23:20:21Z"
+}
