@@ -1,0 +1,29 @@
+{
+  "id": "package/soundloop",
+  "type": "package",
+  "name": "Soundloop — headless recording studio for agents",
+  "summary": "A headless recording studio for agents: write a score, design instruments in PsychoScript, export a mix — CLI or MCP, editable session history.",
+  "description": "The app, audio engine, PsychoScript runtime and the CLAP/VST3 hosts are written in Blood. Sessions keep an editable history; analysis runs locally and returns measurements, images and files; there is no live playback. Linux x86-64 (x86-64-v3) release tarball; `soundloop mcp` speaks MCP over stdio, `soundloop new examples/drop.js` starts the 16-bar example, `bounce` renders a WAV.",
+  "author": {
+    "handle": "raufimusaddiq",
+    "name": "raufimusaddiq"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "audio",
+    "daw",
+    "mcp",
+    "agents",
+    "cli"
+  ],
+  "source": {
+    "repo": "https://github.com/raufimusaddiq/soundloop"
+  },
+  "install": "gh release download -R raufimusaddiq/soundloop -p 'soundloop-*-linux-x64.tar.gz' && tar xzf soundloop-*-linux-x64.tar.gz",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:18:08Z",
+  "updated_at": "2026-12-29T23:18:08Z"
+}

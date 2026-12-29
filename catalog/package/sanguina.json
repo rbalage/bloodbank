@@ -1,0 +1,29 @@
+{
+  "id": "package/sanguina",
+  "type": "package",
+  "name": "Sanguina — live wallpapers for macOS and Windows",
+  "summary": "Live wallpapers for macOS and Windows written in Blood: video, web pages, shaders, Live2D and Wallpaper Engine scenes — on half the memory of the app it replaced.",
+  "description": "Video, web pages, shaders, Live2D and Wallpaper Engine scenes on the desktop, on half the memory of the app it was rewritten from (benchmarks for macOS and Windows in the repo). Apple silicon macOS 15+ (DMG) or Windows 10/11 x86-64 (setup.exe). GPL-3.0.",
+  "author": {
+    "handle": "ismaelosuna7824",
+    "name": "ismaelosuna7824"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "GPL-3.0",
+  "tags": [
+    "wallpaper",
+    "macos",
+    "windows",
+    "video",
+    "shaders"
+  ],
+  "source": {
+    "repo": "https://github.com/ismaelosuna7824/sanguina"
+  },
+  "install": "gh release download -R ismaelosuna7824/sanguina -p 'Sanguina-*-macos-arm64.dmg' && open Sanguina-*.dmg",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:18:08Z",
+  "updated_at": "2026-12-29T23:18:08Z"
+}

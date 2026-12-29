@@ -1,0 +1,28 @@
+{
+  "id": "package/blood-video-editor",
+  "type": "package",
+  "name": "blood-video-editor — a small Linux video trimmer",
+  "summary": "A small Linux video trimmer written in Blood: open, thumbnail strip, trim, export.",
+  "description": "Open a clip, see the thumbnail strip, set the trim and export — a tiny desktop video trimmer in Blood on Linux (wgpu native). Build in release mode with `tools/ui-build.sh` (it runs `blood build --release` with the Linux link workaround); the binary loads `libwgpu_native.so`.",
+  "author": {
+    "handle": "Revaycolizer",
+    "name": "Revaycolizer"
+  },
+  "origin": "community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "tags": [
+    "video",
+    "editor",
+    "linux",
+    "trim"
+  ],
+  "source": {
+    "repo": "https://github.com/Revaycolizer/blood-video-editor"
+  },
+  "install": "git clone https://github.com/Revaycolizer/blood-video-editor && cd blood-video-editor && tools/ui-build.sh . blood_video_editor.main",
+  "look": "apple_dark",
+  "status": "published",
+  "created_at": "2026-12-29T23:18:08Z",
+  "updated_at": "2026-12-29T23:18:08Z"
+}
