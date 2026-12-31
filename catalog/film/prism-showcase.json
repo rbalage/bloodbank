@@ -2,33 +2,34 @@
   "id": "film/prism-showcase",
   "type": "film",
   "name": "Prism — the product film",
-  "summary": "Prism's 30-second product spot: 1080p60, 120 BPM, paper-white cards and the dark panel — a native macOS menu-bar monitor written in Blood.",
-  "description": "Prism's own product film, written in Bloodshot: 15 bars at 120 BPM, 100% 2D vector, typography and SF Symbols — white paper cards with one coloured keyword each, and the dark Prism panel in a light studio. The score is a 30 s edit of Gemini's Morning_Aperture plus an SFX layer. The film's numbers: 1.40% CPU closed, 2.04% open, 73.7 MB RSS. Source is `prism_showcase.blood` (93 KB), rendered with `--no-verify --shutter-samples 1`. Prism itself: https://github.com/rbalage/prism",
+  "summary": "Prism's 60-second product film (1.7.4): 1080p60, 120 BPM, two cuts — the real Liquid Glass app surfaces with live vector motion, and a 100% vector redraw.",
+  "description": "Prism's own 60-second product film for Prism 1.7.4, written in Bloodshot: 30 bars at 120 BPM, two cuts from one source. The hybrid cut uses the real 1.7.4 app surfaces (Overview, hover card, Sensors with fan slider, Battery report, Power with energy mode, Disk/NVMe, Network, Rules) with live vector motion (customizable capsule, 4 themes, hover card, fans, alerts, benchmark). The 100% vector cut redraws every panel, chart and report in vectors, plus the app icon. Score: Glass_and_Gravity (Gemini, 120 BPM) bar-aligned edit + timed SFX layer. Film numbers: 13 panels, 52 Blood tests + 41 native self-checks, 1.44% idle CPU, 7.8 wakeups/s, ~55 MB footprint, 0 helper processes. Source is `prism-showcase-60s.blood` (168 KB), rendered with `--no-verify --shutter-samples 1`; vector variant `prism-showcase-60s-vector.blood`. Watch on the product page: https://rbalage.github.io/prism/#film · Prism itself: https://github.com/rbalage/prism",
   "author": {
     "handle": "rbalage",
     "name": "rbalage"
   },
   "origin": "community",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "tags": [
     "showcase",
     "product",
     "ui",
-    "typography",
-    "1080p60"
+    "1080p60",
+    "60s",
+    "vector"
   ],
   "source": {
     "repo": "https://github.com/rbalage/bloodbank",
-    "path": "files/film/prism-showcase.blood"
+    "path": "files/film/prism-showcase-60s.blood"
   },
-  "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot; cd bloodshot && curl -fsSL https://raw.githubusercontent.com/rbalage/bloodbank/main/files/film/prism-showcase.blood -o src/examples/flagship/prism_showcase.blood && ./scripts/bloodshot setup && ./scripts/bloodshot render prism_showcase --no-verify",
+  "install": "[ -x bloodshot/scripts/bloodshot ] || git clone --depth 1 https://github.com/anomalyco/bloodshot; cd bloodshot && curl -fsSL https://raw.githubusercontent.com/rbalage/bloodbank/main/files/film/prism-showcase-60s.blood -o src/examples/flagship/prism_showcase_60.blood && ./scripts/bloodshot setup && ./scripts/bloodshot render prism_showcase_60 --no-verify",
   "look": "editorial_print",
   "image": "/previews/film-prism-showcase.jpg",
   "video": "/previews/film-prism-showcase.mp4",
   "status": "published",
   "created_at": "2026-12-29T14:06:10Z",
-  "updated_at": "2026-12-29T14:06:10Z",
+  "updated_at": "2026-12-31T16:55:00Z",
   "requires": [
     "package/abi",
     "package/ui",
